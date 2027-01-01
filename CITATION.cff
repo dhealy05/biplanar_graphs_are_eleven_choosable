@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this paper or Lean 4 formalization, please cite it using the metadata below."
+title: "Every Biplanar Graph Is 11-Choosable: A Bound of Eleven Colors for the Earth–Moon Problem"
+version: 1.0.0
+date-released: "2027-01-01"
+license: "Apache-2.0"
+repository-code: "https://github.com/dhealy05/biplanar_graphs_are_eleven_choosable"
+url: "https://lizlemma.com"
+authors:
+  - family-names: "Healy"
+    given-names: "Daniel J."
+    affiliation: "AttractorState.com"
+  - family-names: "Lemma"
+    given-names: "Liz"
+    affiliation: "LizLemma.com"
+keywords:
+  - "graph theory"
+  - "Earth-Moon problem"
+  - "biplanar graphs"
+  - "graph thickness"
+  - "list coloring"
+  - "choosability"
+  - "Combinatorial Nullstellensatz"
+  - "Lean 4"
+preferred-citation:
+  type: unpublished
+  title: "Every Biplanar Graph Is 11-Choosable: A Bound of Eleven Colors for the Earth–Moon Problem"
+  year: 2027
+  month: 1
+  url: "https://lizlemma.com/files/biplanar-graphs-are-eleven-choosable/biplanar_graphs_are_eleven_choosable.pdf"
+  authors:
+    - family-names: "Healy"
+      given-names: "Daniel J."
+      affiliation: "AttractorState.com"
+    - family-names: "Lemma"
+      given-names: "Liz"
+      affiliation: "LizLemma.com"

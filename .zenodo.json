@@ -1,0 +1,31 @@
+{
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "title": "Every Biplanar Graph Is 11-Choosable: A Bound of Eleven Colors for the Earth–Moon Problem",
+  "creators": [
+    {
+      "name": "Healy, Daniel J.",
+      "affiliation": "AttractorState.com"
+    },
+    {
+      "name": "Lemma, Liz",
+      "affiliation": "LizLemma.com"
+    }
+  ],
+  "description": "Let G be any finite simple undirected graph whose edge set partitions into two planar spanning subgraphs. Assigning one variable x_v to each vertex v in V(G) across both layers and an arbitrary orientation to each edge, we prove that over Q the signed edge-difference polynomial P_G(x) = prod_{uv in E(G)} (x_u - x_v) admits a nonzero collected coefficient [x^alpha] P_G != 0 with 0 <= alpha_v <= 10 at every vertex v in V(G). By Alon's Combinatorial Nullstellensatz (via univariate Lagrange interpolation), every finite simple biplanar graph is 11-choosable (chi_l(G) <= 11) and hence properly 11-colorable. This improves the classic upper bound 9 <= M <= 12 on the maximum chromatic number M of thickness-two (Earth-Moon) graphs to M <= 11. Accompanied by a complete machine-checked formalization in Lean 4.",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "language": "eng",
+  "keywords": [
+    "graph theory",
+    "Earth-Moon problem",
+    "biplanar graphs",
+    "graph thickness",
+    "list coloring",
+    "choosability",
+    "Combinatorial Nullstellensatz",
+    "discharging method",
+    "Lean 4",
+    "formalized mathematics"
+  ]
+}
