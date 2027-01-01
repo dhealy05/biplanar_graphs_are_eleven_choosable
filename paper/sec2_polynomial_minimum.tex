@@ -1,0 +1,642 @@
+\section{Capped Graph Polynomials, Loaded Minima, and Master Reductions}\label{sec:polynomial-minimum}
+
+To pass from biplanar structure to list coloring, we work algebraically with the rational edge-difference polynomial of a graph modulo vertex degree caps. When a biplanar graph hypothetically fails cap $10$ everywhere, passing to an induced subgraph of least order under degree-loss loads produces a rigid minimal obstruction $(Y, p)$ whose demand-$1$ vertices form a matching and isolates, and whose charged induced restrictions obey four reusable reduction templates (Master Lemmas~\ref{lem:master_m1}--\ref{lem:master_m4}).
+
+\subsection{Graph Polynomials and Capped Quotient Semantics}
+
+\begin{definition}[Oriented Graph and Multigraph Polynomials]\label{def:graph_polynomial}
+% Lean: EarthMoon.graphPolynomial
+Let $V$ be a finite vertex set, and let $\Q[x_V] := \Q[x_v : v \in V]$ denote the rational multivariate polynomial ring in one indeterminate $x_v$ per vertex $v \in V$.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Multi-index notation.} For $\alpha = (\alpha_v)_{v \in V} \in \N^V$, write $x^\alpha := \prod_{v \in V} x_v^{\alpha_v}$, $|\alpha| := \sum_{v \in V} \alpha_v$, and $\coeff{x^\alpha}{F} \in \Q$ for the coefficient of $x^\alpha$ in $F \in \Q[x_V]$. Write $e_v \in \N^V$ for the $v$-th unit basis vector, $\mathbf{1}_S \in \N^V$ for the indicator vector of $S \subseteq V$, and $g(S) := \sum_{v \in S} g_v$ for any vector $g \in \Z^V$.
+\item \emph{Loopless multigraphs and simple graphs.} A \emph{finite loopless multigraph} $G = (V, E, \mathrm{ends})$ on $V$ consists of a finite edge-index set $E$ together with an endpoint map $\mathrm{ends} : E \to \binom{V}{2}$ assigning to each $e \in E$ a $2$-element subset $\{u_e, w_e\} \subseteq V$ ($u_e \neq w_e$). For $u \neq w$ in $V$, $\mu_G(u, w) := |\{e \in E : \mathrm{ends}(e) = \{u, w\}\}| \in \N$ is the edge multiplicity, and $d_G(v) := \sum_{w \in V \setminus \{v\}} \mu_G(v, w)$ is the degree of $v$. For $X \subseteq V$, $G[X]$ denotes the induced sub-multigraph on $X$ with edge set $\{e \in E : \mathrm{ends}(e) \subseteq X\}$. A \emph{finite simple graph} $G = (V, E)$ is the case $\mu_G(u, w) \in \{0, 1\}$ ($E \subseteq \binom{V}{2}$), for which we write $e_G(X) := |E(G[X])|$ ($e(G) := e_G(V)$), $e_G(X, Y) := |\{uw \in E : u \in X,\, w \in Y\}|$ for disjoint $X, Y \subseteq V$, and $d_X(v) := |N_G(v) \cap X|$.
+\item \emph{Oriented graph polynomial.} An \emph{edge orientation} $\vec{E}$ of $G$ assigns to each $e \in E$ an ordered pair $(u_e, w_e) \in V \times V$ with $\{u_e, w_e\} = \mathrm{ends}(e)$. The \emph{oriented graph polynomial} of $(G, \vec{E})$ is
+\[
+\GraphPoly_{G, \vec{E}}(x) := \prod_{e \in E} (x_{u_e} - x_{w_e}) \in \Q[x_V],
+\]
+where the empty product ($E = \emptyset$, including $V = \emptyset$) equals $1$. Whenever a fixed reference orientation $\vec{E}$ of $G$ is chosen, every induced sub-multigraph $G[U]$ ($U \subseteq V$) inherits the restricted orientation $\vec{E}|_{E(G[U])}$, and we abbreviate $\GraphPoly_G(x) := \GraphPoly_{G, \vec{E}}(x)$ and $\GraphPoly_{G[U]}(x_U) := \GraphPoly_{G[U], \vec{E}|_{E(G[U])}}(x_U)$.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Capped Ideals, Quotient Algebras, Cap Failure, and Payments]\label{def:capped_ring}
+% Lean: EarthMoon.CapFails
+Let $V$ be a finite vertex set and let $a = (a_v)_{v \in V} \in \Z^V$ be an integer cap vector.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Cap boxes, ideals, and quotient algebras.} When $a \in \N^V$ ($a_v \ge 0$ for all $v \in V$), define the \emph{admissible exponent box}, \emph{capped monomial ideal}, and \emph{capped quotient algebra} by
+\[
+\begin{aligned}
+\mathcal{B}_a &:= \{\alpha \in \N^V : 0 \le \alpha_v \le a_v \text{ for all } v \in V\}, \\
+\CapIdeal_a &:= \langle x_v^{a_v + 1} : v \in V \rangle \triangleleft \Q[x_V], \qquad
+R_{V, a} := \Q[x_V] / \CapIdeal_a.
+\end{aligned}
+\]
+If $a_{v_0} < 0$ for some $v_0 \in V$, we set $\mathcal{B}_a := \emptyset$, $\CapIdeal_a := \Q[x_V]$, and $R_{V, a} := \{0\}$.
+\item \emph{Cap failure and survival.} A polynomial $F \in \Q[x_V]$ \emph{fails at caps $a$} if $F \in \CapIdeal_a$ (equivalently $\bar{F} = 0$ in $R_{V, a}$), and \emph{survives at caps $a$} if $F \notin \CapIdeal_a$. A finite loopless multigraph $G$ on $V$ \emph{fails at caps $a$} (resp.\ \emph{survives at caps $a$}) if $\GraphPoly_{G, \vec{E}} \in \CapIdeal_a$ (resp.\ $\GraphPoly_{G, \vec{E}} \notin \CapIdeal_a$) for every edge orientation $\vec{E}$ of $G$.
+\item \emph{Rows, demands, payments, and shortfalls.} Let $G = (V, E)$ be a finite simple graph and $c \in \Z^V$ an integer demand vector (such as $c_v = d_G(v) - a_v$). For $U \subseteq V$, a \emph{row} of $\GraphPoly_{G[U]}$ is an exponent vector $\theta \in \N^U$ with $\coeff{x_U^\theta}{\GraphPoly_{G[U]}} \neq 0$. A nonempty subset $U \subseteq V$ \emph{pays $c$} (and $\theta$ is a \emph{$c$-payment} on $U$) if $\GraphPoly_{G[U]}$ admits a row $\theta \in \N^U$ with $\theta_u \ge c_u$ for all $u \in U$. Given $i \in U$ and $k \in \Z_{\ge 1}$, a row $\theta \in \N^U$ of $\GraphPoly_{G[U]}$ has \emph{shortfall $k$ solely at $i$} (or is \emph{$k$-short at $i$} for $c$) if $\theta_i = c_i - k$ and $\theta_u \ge c_u$ for all $u \in U \setminus \{i\}$.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Orientation Sign Rule, Truncation, Shift Isomorphism, and Zero Specialization]\label{prop:capped_ring_semantics}
+% Lean: EarthMoon.capFails_iff_coeff_zero
+Let $V$ be a finite set.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Homogeneity and orientation sign rule.} For every finite loopless multigraph $G = (V, E, \mathrm{ends})$ and orientation $\vec{E}$, $\GraphPoly_{G, \vec{E}}(x)$ is homogeneous of total degree $|E|$ (so $\coeff{x^\alpha}{\GraphPoly_{G, \vec{E}}} \neq 0 \implies |\alpha| = |E|$). If $\vec{E}$ and $\vec{E}'$ are two orientations of $G$ and $F := \{e \in E : \vec{E}'(e) \neq \vec{E}(e)\}$ is the set of reversed edges, then
+\[
+\GraphPoly_{G, \vec{E}'}(x) = (-1)^{|F|} \GraphPoly_{G, \vec{E}}(x), \qquad
+\coeff{x^\alpha}{\GraphPoly_{G, \vec{E}'}} = (-1)^{|F|} \coeff{x^\alpha}{\GraphPoly_{G, \vec{E}}} \quad (\alpha \in \N^V).
+\]
+In particular, $\GraphPoly_{G, \vec{E}} \in \CapIdeal_a$ holds for one orientation $\vec{E}$ if and only if it holds for every orientation.
+\item \emph{Canonical truncation and coefficient-bound equivalence.} For $a \in \N^V$, define the $\Q$-linear truncation operator $\pi_a : \Q[x_V] \to \Q[x_V]$ by $\pi_a\bigl(\sum_{\alpha \in \N^V} c_\alpha x^\alpha\bigr) := \sum_{\alpha \in \mathcal{B}_a} c_\alpha x^\alpha$. Then $\ker(\pi_a) = \CapIdeal_a$. Consequently, for every $a \in \Z^V$ and every $F \in \Q[x_V]$,
+\[
+F \in \CapIdeal_a \iff \forall \alpha \in \mathcal{B}_a,\ \coeff{x^\alpha}{F} = 0.
+\]
+For $a \in \N^V$, the residue classes $\{\bar{x}^\alpha : \alpha \in \mathcal{B}_a\}$ form a $\Q$-basis of $R_{V, a}$, and for each $\alpha \in \mathcal{B}_a$ the coordinate functional $\coeff{x^\alpha}{\bar{F}} := \coeff{x^\alpha}{\pi_a(F)} = \coeff{x^\alpha}{F}$ is well-defined on $R_{V, a}$.
+\item \emph{Exact exponent-shift isomorphism.} For every $a \in \N^V$, every shift vector $s \in \N^V$, and every $F \in \Q[x_V]$,
+\[
+F \in \CapIdeal_a \iff x^s F \in \CapIdeal_{a + s}.
+\]
+\item \emph{Independent-set zero specialization.} Let $G = (V, E, \mathrm{ends})$ be a finite loopless multigraph, let $a \in \N^V$, let $B \subseteq V$ be an independent set ($E(G[B]) = \emptyset$), and put $R' := V \setminus B$ and $d_B(w) := \sum_{v \in B} \mu_G(w, v)$ for $w \in R'$. Specializing $x_v \mapsto 0$ for all $v \in B$ induces a surjective $\Q$-algebra homomorphism $\operatorname{ev}_{B = 0} : R_{V, a} \to R_{R', a|_{R'}}$ satisfying
+\[
+\GraphPoly_G\big|_{x_B = 0} = \varepsilon \Bigl(\prod_{w \in R'} x_w^{d_B(w)}\Bigr) \GraphPoly_{G[R']} \quad \text{in } \Q[x_{R'}]
+\]
+for a sign $\varepsilon \in \{+1, -1\}$. Consequently, $\GraphPoly_G|_{x_B = 0} \neq 0$ in $R_{R', a|_{R'}}$ if and only if $G[R']$ survives at the reduced caps $a'_w := a_w - d_B(w)$ ($w \in R'$).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+We verify the four claims directly from Definition~\ref{def:graph_polynomial} and Definition~\ref{def:capped_ring}.
+\begin{enumerate}[label=(\arabic*)]
+\item Each factor $(x_{u_e} - x_{w_e})$ ($u_e \neq w_e$) is homogeneous of total degree $1$ in $\Q[x_V]$, so expanding the $|E|$-fold product expresses $\GraphPoly_{G, \vec{E}}$ as a $\Q$-linear combination of monomials $x^\alpha$ with $|\alpha| = |E|$. Given a second orientation $\vec{E}'$, each edge $e \in F$ reverses $(x_{u_e} - x_{w_e})$ to $(x_{w_e} - x_{u_e}) = -(x_{u_e} - x_{w_e})$, while edges in $E \setminus F$ are unchanged. Commutativity of $\Q[x_V]$ gives $\GraphPoly_{G, \vec{E}'} = (-1)^{|F|} \GraphPoly_{G, \vec{E}}$, and $\Q$-linearity of $\coeff{x^\alpha}{(\cdot)}$ gives $\coeff{x^\alpha}{\GraphPoly_{G, \vec{E}'}} = (-1)^{|F|} \coeff{x^\alpha}{\GraphPoly_{G, \vec{E}}}$. Since $(-1)^{|F|} \in \{\pm 1\}$ is a unit in $\Q[x_V]$, ideal membership $\GraphPoly_{G, \vec{E}} \in \CapIdeal_a$ is invariant under orientation changes.
+
+\item Assume first $a \in \N^V$. For any $F \in \Q[x_V]$, write $F = \pi_a(F) + (F - \pi_a(F))$. Every monomial $x^\beta$ occurring in $F - \pi_a(F)$ satisfies $\beta \notin \mathcal{B}_a$, so $\beta_{v_0} \ge a_{v_0} + 1$ for some $v_0 \in V$, giving $x^\beta = x_{v_0}^{a_{v_0} + 1} x^{\beta - (a_{v_0} + 1) e_{v_0}} \in \CapIdeal_a$. Hence $F - \pi_a(F) \in \CapIdeal_a$, which implies $\ker(\pi_a) \subseteq \CapIdeal_a$ and shows that $\{\bar{x}^\alpha : \alpha \in \mathcal{B}_a\}$ spans $R_{V, a}$. Conversely, every element $g = \sum_{v \in V} h_v x_v^{a_v + 1} \in \CapIdeal_a$ is a $\Q$-linear combination of monomials $x^\gamma x_v^{a_v + 1}$ whose $v$-exponent is $\gamma_v + a_v + 1 \ge a_v + 1$, so every such monomial lies outside $\mathcal{B}_a$ and is annihilated by $\pi_a$. Thus $\CapIdeal_a \subseteq \ker(\pi_a)$, proving $\ker(\pi_a) = \CapIdeal_a$. Because $\pi_a$ is the identity on $\operatorname{span}_\Q\{x^\alpha : \alpha \in \mathcal{B}_a\}$, that subspace meets $\CapIdeal_a = \ker(\pi_a)$ trivially, so $\{\bar{x}^\alpha : \alpha \in \mathcal{B}_a\}$ is a $\Q$-basis of $R_{V, a}$ and $\coeff{x^\alpha}{\bar{F}} = \coeff{x^\alpha}{\pi_a(F)} = \coeff{x^\alpha}{F}$ is well-defined for $\alpha \in \mathcal{B}_a$. Finally, if $a_{v_0} < 0$ for some $v_0 \in V$, then $\CapIdeal_a = \Q[x_V]$ and $\mathcal{B}_a = \emptyset$, so both $F \in \CapIdeal_a$ and $\forall \alpha \in \mathcal{B}_a,\, \coeff{x^\alpha}{F} = 0$ hold for every $F \in \Q[x_V]$.
+
+\item Observe that $\coeff{x^\beta}{(x^s F)} = \coeff{x^{\beta - s}}{F}$ when $\beta \ge s$ coordinatewise, and $\coeff{x^\beta}{(x^s F)} = 0$ otherwise. If $F \in \CapIdeal_a$ and $\beta \in \mathcal{B}_{a + s}$, then either $\beta_{v_0} < s_{v_0}$ for some $v_0$ (giving $\coeff{x^\beta}{(x^s F)} = 0$) or $\alpha := \beta - s \in \N^V$ satisfies $0 \le \alpha_v \le (a_v + s_v) - s_v = a_v$ for all $v \in V$ (so $\alpha \in \mathcal{B}_a$ and $\coeff{x^\beta}{(x^s F)} = \coeff{x^\alpha}{F} = 0$ by~(2)); thus $x^s F \in \CapIdeal_{a + s}$ by~(2). Conversely, if $x^s F \in \CapIdeal_{a + s}$, then for every $\alpha \in \mathcal{B}_a$ we have $\alpha + s \in \mathcal{B}_{a + s}$, so $\coeff{x^\alpha}{F} = \coeff{x^{\alpha + s}}{(x^s F)} = 0$, whence $F \in \CapIdeal_a$ by~(2).
+
+\item Since $a_v + 1 \ge 1$ for every $v \in B$, the $\Q$-algebra evaluation homomorphism $\Q[x_V] \to \Q[x_{R'}]$ sending $x_v \mapsto 0$ ($v \in B$) and $x_w \mapsto x_w$ ($w \in R'$) sends $x_v^{a_v + 1} \mapsto 0$ ($v \in B$) and $x_w^{a_w + 1} \mapsto x_w^{a_w + 1}$ ($w \in R'$), so it descends to a surjective homomorphism $\operatorname{ev}_{B = 0} : R_{V, a} \to R_{R', a|_{R'}}$. Because $E(G[B]) = \emptyset$, every edge of $G$ either lies inside $R'$ or joins some $w \in R'$ to some $v \in B$. Under $x_B = 0$, each crossing factor $(x_w - x_v)$ or $(x_v - x_w)$ becomes $\pm x_w$, yielding $\GraphPoly_G|_{x_B = 0} = \varepsilon \bigl(\prod_{w \in R'} x_w^{d_B(w)}\bigr) \GraphPoly_{G[R']}$ with $\varepsilon \in \{\pm 1\}$. If $a'_{w_0} = a_{w_0} - d_B(w_0) < 0$ for some $w_0 \in R'$, then $d_B(w_0) \ge a_{w_0} + 1$, so $x_{w_0}^{d_B(w_0)} \in \CapIdeal_{a|_{R'}}$ gives $\GraphPoly_G|_{x_B = 0} = 0$ in $R_{R', a|_{R'}}$, while $G[R']$ also fails at $a'$ by the negative-cap convention of Definition~\ref{def:capped_ring}(1). If $a'_w \ge 0$ for all $w \in R'$, then $a|_{R'} = a' + d_B$, so~(3) gives $\bigl(\prod_{w \in R'} x_w^{d_B(w)}\bigr) \GraphPoly_{G[R']} \notin \CapIdeal_{a|_{R'}} \iff \GraphPoly_{G[R']} \notin \CapIdeal_{a'}$.
+\end{enumerate}
+\end{proof}
+
+\subsection{Vandermonde Merging, Short Patches, and Reciprocal Reversal}
+
+\begin{lemma}[Vandermonde Remainder Annihilation and Kernel Division Identity]\label{lem:vandermonde_kernel}
+% Lean: EarthMoon.vandermonde_kernel_identity
+Let $\mathcal{R}_0$ be a commutative $\Q$-algebra, let $L \in \N$, let $S = \{s_1, \dots, s_k\}$ ($k = |S| \ge 1$) be distinct indeterminates, and work in the uniformly capped algebra
+\[
+\mathcal{R} := \mathcal{R}_0[s_1, \dots, s_k] \big/ \langle s_1^{L + 1}, \dots, s_k^{L + 1} \rangle, \qquad
+\Vand(S) := \prod_{1 \le i < j \le k} (s_j - s_i) \in \mathcal{R}
+\]
+(with $\Vand(S) = 1$ when $k = 1$). Let $t$ be a free polynomial indeterminate over $\mathcal{R}$, and divide $t^{L + 1}$ in $\mathcal{R}[t]$ by the monic polynomial $M(t) := \prod_{i = 1}^k (t - s_i)$:
+\[
+t^{L + 1} = M(t) Q(t) + R(t), \qquad Q(t), R(t) \in \mathcal{R}[t],\quad \deg_t R(t) < k.
+\]
+Then:
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Remainder annihilation.} $\Vand(S) R(t) = 0$ in $\mathcal{R}[t]$.
+\item \emph{Kernel division identity.} Writing $S = \{z\} \sqcup Y$ ($z \notin Y$), $\Vand(z, Y) := \Vand(S)$, $D(t) := \prod_{y \in Y} (t - y) \in \mathcal{R}[t]$ (with $D(t) = 1$ if $Y = \emptyset$, so $M(t) = (t - z) D(t)$), and $K_L(t, z) := \sum_{j = 0}^L t^j z^{L - j} \in \mathcal{R}[t]$, one has
+\begin{equation}\label{eq:s2_vand_kernel}
+\Vand(z, Y) K_L(t, z) = \Vand(z, Y) D(t) Q(t) \quad \text{in } \mathcal{R}[t].
+\end{equation}
+\item \emph{Top-power kernel evaluation.} For every polynomial $G(x) = \sum_{i \ge 0} g_i x^i \in \mathcal{R}[x]$, reducing modulo $\langle x^{L + 1} \rangle$ in the free $\mathcal{R}$-module $\mathcal{R}[x] / \langle x^{L + 1} \rangle = \bigoplus_{j = 0}^L \mathcal{R} \bar{x}^j$ and extracting the $\bar{x}^L$-coordinate yields
+\[
+\coeff{x^L}{\bigl(K_L(x, z) G(x)\bigr)} = G(z) \quad \text{in } \mathcal{R}.
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Because $M(t) \in \mathcal{R}[t]$ is monic of degree $k \ge 1$, Euclidean division in $\mathcal{R}[t]$ yields unique polynomials $Q(t), R(t) \in \mathcal{R}[t]$ with $R(t) = \sum_{j = 0}^{k - 1} r_j t^j$ ($r_j \in \mathcal{R}$).
+\begin{enumerate}[label=(\arabic*)]
+\item For each $i \in \{1, \dots, k\}$, apply the $\mathcal{R}$-algebra evaluation homomorphism $\operatorname{ev}_{s_i} : \mathcal{R}[t] \to \mathcal{R}$ sending $t \mapsto s_i$. Because $s_i^{L + 1} = 0$ in $\mathcal{R}$ (Definition~\ref{def:capped_ring}) and $(s_i - s_i) = 0$ is a factor of $M(s_i)$, evaluating $t^{L + 1} = M(t) Q(t) + R(t)$ at $t = s_i$ gives
+\[
+0 = s_i^{L + 1} = M(s_i) Q(s_i) + R(s_i) = \sum_{j = 0}^{k - 1} s_i^j r_j \quad \text{in } \mathcal{R}.
+\]
+Form the $k \times k$ Vandermonde matrix $\mathbf{W} := (s_i^j)_{1 \le i \le k,\, 0 \le j \le k - 1} \in M_{k \times k}(\mathcal{R})$ and the column vector $\mathbf{r} := (r_0, \dots, r_{k - 1})^{\mathsf{T}} \in \mathcal{R}^k$; then $\mathbf{W} \mathbf{r} = \mathbf{0}$. Multiply on the left by the classical adjugate matrix $\operatorname{adj}(\mathbf{W}) \in M_{k \times k}(\mathcal{R})$, whose entries are $(k - 1) \times (k - 1)$ cofactor determinants requiring no division in $\mathcal{R}$. By the ring identity $\operatorname{adj}(\mathbf{W}) \mathbf{W} = \det(\mathbf{W}) I_k$ and the Vandermonde determinant formula $\det(\mathbf{W}) = \prod_{1 \le i < j \le k} (s_j - s_i) = \Vand(S)$, we obtain $\Vand(S) \mathbf{r} = \mathbf{0}$ in $\mathcal{R}^k$, so $\Vand(S) r_j = 0$ for every $0 \le j < k$ and $\Vand(S) R(t) = 0$ in $\mathcal{R}[t]$.
+
+\item In $\mathcal{R}[t]$, $(t - z) K_L(t, z) = t^{L + 1} - z^{L + 1} = t^{L + 1}$ since $z^{L + 1} = 0$ in $\mathcal{R}$. Multiplying $t^{L + 1} = (t - z) D(t) Q(t) + R(t)$ by $\Vand(z, Y) = \Vand(S)$ and applying~(1) gives
+\[
+(t - z) \bigl(\Vand(z, Y) K_L(t, z) - \Vand(z, Y) D(t) Q(t)\bigr) = 0 \quad \text{in } \mathcal{R}[t].
+\]
+Because $t$ is an uncapped polynomial indeterminate over $\mathcal{R}$ and $(t - z) \in \mathcal{R}[t]$ is monic of degree $1$, $(t - z)$ is a non-zero-divisor in $\mathcal{R}[t]$ (the leading term of a nonzero polynomial in $\mathcal{R}[t]$ cannot vanish upon multiplication by $t - z$). Canceling $(t - z)$ establishes~\eqref{eq:s2_vand_kernel}.
+
+\item By Proposition~\ref{prop:capped_ring_semantics}(2) (extended from $\Q$ to $\mathcal{R}$), $\mathcal{R}[x] / \langle x^{L + 1} \rangle$ is free over $\mathcal{R}$ on $1, \bar{x}, \dots, \bar{x}^L$. Modulo $x^{L + 1}$, $K_L(x, z) G(x) \equiv \bigl(\sum_{j = 0}^L x^j z^{L - j}\bigr)\bigl(\sum_{i = 0}^L g_i x^i\bigr)$, whose $x^L$-coefficient selects $j = L - i$ and equals $\sum_{i = 0}^L g_i z^i \in \mathcal{R}$. Because $z^i = z^{L + 1} z^{i - L - 1} = 0$ in $\mathcal{R}$ for all $i \ge L + 1$, we have $G(z) = \sum_{i \ge 0} g_i z^i = \sum_{i = 0}^L g_i z^i = \coeff{x^L}{(K_L(x, z) G(x))}$.
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Clique Merging, Hub Spoke Omission, and Cyclic Independent-Set Omissions]\label{thm:clique_merge_and_cyclic_omissions}
+% Lean: EarthMoon.clique_merge_and_cyclic_omissions
+Let $G = (V, E, \mathrm{ends})$ be a finite loopless multigraph failing over $\Q$ at nonnegative integer caps $a \in \N^V$.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Nonadjacent pair identification reusing occupied clique edges.} Let $x, z \in V$ be distinct nonadjacent vertices ($\mu_G(x, z) = 0$) with caps $A := a_x$ and $B := a_z$, and let $Y \subseteq V \setminus \{x, z\}$ be any subset of common neighbors of $x$ and $z$ ($\mu_G(x, y) \ge 1$ and $\mu_G(z, y) \ge 1$ for all $y \in Y$; $Y = \emptyset$ allowed). Put
+\[
+L := \max\bigl(\{A, B\} \cup \{a_y : y \in Y\}\bigr), \qquad m := A + B - L,
+\]
+and assume $m \ge 0$. Form the loopless multigraph $G'$ on $V' := V \setminus \{x\}$ by:
+\begin{itemize}
+\item adding \emph{only missing edges} inside $Y$, so $\mu_{G'}(y, y') = \max(\mu_G(y, y'), 1)$ for distinct $y, y' \in Y$;
+\item identifying $x$ into $z$ while suppressing \emph{exactly one} duplicate spoke per $y \in Y$, so $\mu_{G'}(z, y) = \mu_G(x, y) + \mu_G(z, y) - 1 \ge 1$ for $y \in Y$ and $\mu_{G'}(z, w) = \mu_G(x, w) + \mu_G(z, w)$ for $w \in V' \setminus (\{z\} \cup Y)$;
+\item keeping all other edge multiplicities unchanged.
+\end{itemize}
+Then $G'$ fails at caps $a' \in \N^{V'}$ defined by $a'_z := m = A + B - L$ and $a'_v := a_v$ for $v \in V' \setminus \{z\}$.
+
+\item \emph{Single-hub spoke omission (doubled-spoke and strict-cap variants).} Let $z \in V$ have cap $a_z = L \ge 0$, and let $Y \subseteq V \setminus \{z\}$ be a clique in $G$ ($\mu_G(y, y') \ge 1$ for distinct $y, y' \in Y$; $Y = \emptyset$ allowed). Assume either:
+\begin{itemize}
+\item \emph{(Doubled-spoke rule)} $a_y \le L$ and $\mu_G(z, y) \ge 2$ for every $y \in Y$; or
+\item \emph{(Strict-cap rule)} $a_y < L$ and $\mu_G(z, y) \ge 1$ for every $y \in Y$.
+\end{itemize}
+Let $G_{\mathrm{rem}}$ be obtained from $G$ by removing one spoke $\{z, y\}$ for each $y \in Y$. Then $\coeff{x_z^0}{\GraphPoly_{G_{\mathrm{rem}}}} = 0$ in $R_{V \setminus \{z\}, a|_{V \setminus \{z\}}}$; equivalently, the induced multigraph $G[V \setminus \{z\}]$ fails at the reduced caps $a'' \in \Z^{V \setminus \{z\}}$ given by
+\[
+a''_y := a_y - \bigl(\mu_G(z, y) - 1\bigr) \quad (y \in Y), \qquad
+a''_w := a_w - \mu_G(z, w) \quad \bigl(w \in (V \setminus \{z\}) \setminus Y\bigr).
+\]
+
+\item \emph{Cyclic clique omissions on an independent set.} Suppose $G = (V, E)$ is a simple graph failing at caps $a \in \N^V$, and let $Z \subseteq V$ be an independent set such that $a_i = L$ for all $i \in Z$ and $a_v \le L$ for all $v \in V \setminus Z$. For each $i \in Z$, choose an omission subset $O_i \subseteq N_G(i) \subseteq V \setminus Z$, and form the simple graph $G_{\mathrm{comp}} := G + \bigcup_{i \in Z} \binom{O_i}{2}$ obtained by completing each $O_i$ into a clique inside $V \setminus Z$. Assume every nonempty $O_i$ ($i \in Z$) satisfies at least one of:
+\begin{enumerate}[label=(\roman*)]
+\item $a_y < L$ for every $y \in O_i$; or
+\item there exists $j \in Z \setminus \{i\}$ such that $O_i \subseteq N_G(j)$ and $O_i \cap O_j = \emptyset$.
+\end{enumerate}
+Then $G_{\mathrm{comp}}[V \setminus Z]$ fails at the reduced caps $\hat{a} \in \Z^{V \setminus Z}$ defined by
+\[
+\hat{a}_v := a_v - \bigl|\{i \in Z : v \in N_G(i) \setminus O_i\}\bigr| \qquad (v \in V \setminus Z).
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+We apply Definition~\ref{def:capped_ring}, Proposition~\ref{prop:capped_ring_semantics}, and Lemma~\ref{lem:vandermonde_kernel} to each clause.
+\begin{enumerate}[label=(\arabic*)]
+\item Let $E_{\mathrm{miss}} := \bigl\{\{y, y'\} \in \binom{Y}{2} : \mu_G(y, y') = 0\bigr\}$ and $G_{\mathrm{aug}} := G + E_{\mathrm{miss}}$. Because $\GraphPoly_G \in \CapIdeal_a$ and $\CapIdeal_a$ is an ideal, $\GraphPoly_{G_{\mathrm{aug}}} = \bigl(\prod_{\{y, y'\} \in E_{\mathrm{miss}}} (x_y - x_{y'})\bigr) \GraphPoly_G \in \CapIdeal_a$. Put $S := \{z\} \sqcup Y$ and $W := V \setminus (\{x, z\} \cup Y)$. In $G_{\mathrm{aug}}$, $x$ has $\mu_G(x, y) \ge 1$ edges to each $y \in Y$ (contributing one factor of $D(x_x) := \prod_{y \in Y} (x_x - x_y)$ and $\mu_G(x, y) - 1$ remaining spokes), $z$ has $\mu_G(z, y) \ge 1$ edges to each $y \in Y$, and each $\{y, y'\} \in \binom{Y}{2}$ has multiplicity $\max(\mu_G(y, y'), 1) = 1 + \max(\mu_G(y, y') - 1, 0)$ (so one copy per pair inside $S$ assembles $\Vand(x_z, x_Y)$). Factoring out $D(x_x) \Vand(x_z, x_Y)$ in $\Q[x_V]$ gives
+\[
+\GraphPoly_{G_{\mathrm{aug}}}(x_V) = \pm D(x_x) \Vand(x_z, x_Y) H(x_x, x_z, x_Y, x_W),
+\]
+where identifying $x_x \mapsto x_z$ in $\Vand(x_z, x_Y) H$ produces multiplicity $1 + (\mu_G(x, y) - 1) + (\mu_G(z, y) - 1) = \mu_G(x, y) + \mu_G(z, y) - 1$ on $\{z, y\}$ ($y \in Y$), $\mu_G(x, w) + \mu_G(z, w)$ on $\{z, w\}$ ($w \in W$), $\max(\mu_G(y, y'), 1)$ on $\{y, y'\} \in \binom{Y}{2}$, and $\mu_G$ elsewhere; hence $\Vand(x_z, x_Y) H(x_z, x_z, x_Y, x_W) = \pm \GraphPoly_{G'}(x_{V'})$ in $\Q[x_{V'}]$.
+
+Now shift $\{x, z\} \sqcup Y$ to uniform cap $L$ via $s \in \N^V$ defined by $s_x := L - A \ge 0$, $s_z := L - B \ge 0$, $s_y := L - a_y \ge 0$ ($y \in Y$), and $s_w := 0$ ($w \in W$), so $\tilde{a} := a + s$ equals $L$ on $\{x, z\} \sqcup Y$ and $a_w$ on $W$. Put $\mathcal{R} := R_{V', \tilde{a}|_{V'}}$, so $R_{V, \tilde{a}} \cong \mathcal{R}[x_x] / \langle x_x^{L + 1} \rangle$. By Proposition~\ref{prop:capped_ring_semantics}(3), $\GraphPoly_{G_{\mathrm{aug}}} \in \CapIdeal_a$ implies
+\[
+\begin{aligned}
+D(x_x) \Vand(x_z, x_Y) F(x_x) &= 0 \quad \text{in } \mathcal{R}[x_x] / \langle x_x^{L + 1} \rangle, \\
+F(x_x) &:= x_x^{L - A} x_z^{L - B} \Bigl(\prod_{y \in Y} x_y^{L - a_y}\Bigr) H(x_x, x_z, x_Y, x_W).
+\end{aligned}
+\]
+Specializing~\eqref{eq:s2_vand_kernel} of Lemma~\ref{lem:vandermonde_kernel}(2) at $t = x_x \in \mathcal{R}[x_x] / \langle x_x^{L + 1} \rangle$ and multiplying by $F(x_x)$ gives
+\[
+K_L(x_x, x_z) \Vand(x_z, x_Y) F(x_x) = Q(x_x) \bigl(D(x_x) \Vand(x_z, x_Y) F(x_x)\bigr) = 0 \quad \text{in } \mathcal{R}[x_x] / \langle x_x^{L + 1} \rangle.
+\]
+Extracting $\coeff{x_x^L}{(\cdot)}$ via Lemma~\ref{lem:vandermonde_kernel}(3) with $G(x_x) := \Vand(x_z, x_Y) F(x_x)$ yields in $\mathcal{R} = R_{V', \tilde{a}|_{V'}}$:
+\[
+0 = \Vand(x_z, x_Y) F(x_z) = \pm x_z^{L - m} \Bigl(\prod_{y \in Y} x_y^{L - a_y}\Bigr) \GraphPoly_{G'}(x_{V'}),
+\]
+using $2L - A - B = L - m \ge 0$ (as $m = A + B - L \le \min(A, B) \le L$). Because the shift $s' \in \N^{V'}$ with $s'_z = L - m$, $s'_y = L - a_y$ ($y \in Y$), $s'_w = 0$ ($w \in W$) satisfies $a' + s' = \tilde{a}|_{V'}$, Proposition~\ref{prop:capped_ring_semantics}(3) gives $\GraphPoly_{G'} \in \CapIdeal_{a'}$.
+
+\item If $Y = \emptyset$, then $G_{\mathrm{rem}} = G$ and $\GraphPoly_G = 0$ in $R_{V, a} \cong R_{V \setminus \{z\}, a|_{V \setminus \{z\}}}[x_z] / \langle x_z^{L + 1} \rangle$ immediately forces $\coeff{x_z^0}{\GraphPoly_G} = 0$ in $R_{V \setminus \{z\}, a|_{V \setminus \{z\}}}$. Assume $Y \neq \emptyset$ and write $\GraphPoly_G = \pm D(x_z) \GraphPoly_{G_{\mathrm{rem}}}$ where $D(t) = \prod_{y \in Y} (t - x_y)$.
+\begin{itemize}
+\item \emph{Doubled-spoke case ($a_y \le L$, $\mu_G(z, y) \ge 2$ on $Y$).} In $G_{\mathrm{rem}}$, $z$ still has $\mu_G(z, y) - 1 \ge 1$ spokes to every $y \in Y$ and $Y$ is a clique, so $\GraphPoly_{G_{\mathrm{rem}}} = \pm \Vand(x_z, x_Y) H_0$. Shift each $y \in Y$ by $L - a_y \ge 0$ to form $\tilde{a}$ with $\tilde{a}_z = \tilde{a}_y = L$ ($y \in Y$) and $\tilde{a}_w = a_w$ ($w \notin \{z\} \cup Y$), put $\mathcal{R}' := R_{V \setminus \{z\}, \tilde{a}|_{V \setminus \{z\}}}$ and $\mathcal{R} := R_{V, \tilde{a}} \cong \mathcal{R}'[x_z] / \langle x_z^{L + 1} \rangle$, and set $F_0 := \bigl(\prod_{y \in Y} x_y^{L - a_y}\bigr) H_0$. By Proposition~\ref{prop:capped_ring_semantics}(3), $D(x_z) \Vand(x_z, x_Y) F_0 = 0$ in $\mathcal{R}$. Evaluating~\eqref{eq:s2_vand_kernel} of Lemma~\ref{lem:vandermonde_kernel}(2) at $t = x_z \in \mathcal{R}$ (where $K_L(x_z, x_z) = \sum_{j = 0}^L x_z^L = (L + 1) x_z^L$) and multiplying by $F_0$ yields
+\[
+(L + 1) x_z^L \Vand(x_z, x_Y) F_0 = \Vand(x_z, x_Y) K_L(x_z, x_z) F_0 = Q(x_z) \bigl(D(x_z) \Vand(x_z, x_Y) F_0\bigr) = 0 \quad \text{in } \mathcal{R}.
+\]
+Because $\operatorname{char}\Q = 0$ and $L + 1 \ge 1$, $L + 1 \in \Q^\times$ is invertible, giving $x_z^L \Vand(x_z, x_Y) F_0 = 0$ in $\mathcal{R}'[x_z] / \langle x_z^{L + 1} \rangle$. Since $x_z^{L + i} = 0$ for all $i \ge 1$, extracting $\coeff{x_z^L}{(\cdot)}$ gives
+\[
+0 = \coeff{x_z^0}{\bigl(\Vand(x_z, x_Y) F_0\bigr)} = \pm \Bigl(\prod_{y \in Y} x_y^{L - a_y}\Bigr) \coeff{x_z^0}{\GraphPoly_{G_{\mathrm{rem}}}} \quad \text{in } \mathcal{R}',
+\]
+and unshifting $Y$ by $L - a_y$ via Proposition~\ref{prop:capped_ring_semantics}(3) gives $\coeff{x_z^0}{\GraphPoly_{G_{\mathrm{rem}}}} = 0$ in $R_{V \setminus \{z\}, a|_{V \setminus \{z\}}}$.
+\item \emph{Strict-cap case ($a_y \le L - 1$, $\mu_G(z, y) \ge 1$ on $Y$; note $Y \neq \emptyset \implies L \ge 1$).} Since $Y$ is a clique in $G_{\mathrm{rem}}$, $\GraphPoly_{G_{\mathrm{rem}}} = \pm \Vand(x_Y) H_1$. Shift each $y \in Y$ by $(L - 1) - a_y \ge 0$ to uniform cap $L - 1$ on $Y$ (leaving $a_w$ unchanged off $Y \cup \{z\}$), forming $\mathcal{R}'' := R_{V \setminus \{z\}, \tilde{a}'}$ in which $x_y^L = 0$ for all $y \in Y$. Applying Lemma~\ref{lem:vandermonde_kernel}(1) at uniform cap $L - 1$ on $S = Y$ to Euclidean division $t^L = D(t) \tilde{Q}(t) + \tilde{R}(t)$ in $\mathcal{R}''[t]$ gives $\Vand(x_Y) \tilde{R}(t) = 0$, hence $\Vand(x_Y) t^L = \Vand(x_Y) D(t) \tilde{Q}(t)$ in $\mathcal{R}''[t]$. With $F_1 := \bigl(\prod_{y \in Y} x_y^{(L - 1) - a_y}\bigr) H_1$, Proposition~\ref{prop:capped_ring_semantics}(3) gives $D(x_z) \Vand(x_Y) F_1 = 0$ in $\mathcal{R}''[x_z] / \langle x_z^{L + 1} \rangle$, so substituting $t = x_z$ yields $x_z^L \Vand(x_Y) F_1 = \tilde{Q}(x_z)(D(x_z) \Vand(x_Y) F_1) = 0$. Extracting $\coeff{x_z^L}{(\cdot)}$ gives $\coeff{x_z^0}{(\Vand(x_Y) F_1)} = 0$ in $\mathcal{R}''$, and unshifting $Y$ via Proposition~\ref{prop:capped_ring_semantics}(3) gives $\coeff{x_z^0}{\GraphPoly_{G_{\mathrm{rem}}}} = 0$ in $R_{V \setminus \{z\}, a|_{V \setminus \{z\}}}$.
+\end{itemize}
+By Proposition~\ref{prop:capped_ring_semantics}(4) applied to $B = \{z\}$ in $G_{\mathrm{rem}}$ (where $\mu_{G_{\mathrm{rem}}}(z, v) = a_v - a''_v$), $\coeff{x_z^0}{\GraphPoly_{G_{\mathrm{rem}}}} = 0$ in $R_{V \setminus \{z\}, a|_{V \setminus \{z\}}}$ is equivalent to $G[V \setminus \{z\}]$ failing at caps $a''$.
+
+\item Replace $G$ by $G_{\mathrm{comp}}$, which fails at $a$ because $\CapIdeal_a$ is an ideal and remains a simple graph with $Z$ independent and $N_{G_{\mathrm{comp}}}(i) = N_G(i)$ for all $i \in Z$ (all completion edges lie inside $V \setminus Z$). We induct strongly on $|Z|$. If $|Z| = 0$, the claim is tautological. Assume $|Z| \ge 1$; if $a_v < 0$ for some $v \in V \setminus Z$, failure at $\hat{a} \le a|_{V \setminus Z}$ holds automatically, so assume $0 \le a_v \le L$ on $V \setminus Z$.
+\begin{itemize}
+\item \emph{Case 3a: Some $i \in Z$ has $O_i = \emptyset$ or satisfies~(i) ($a_y < L$ on $O_i$).} Apply~(2) (strict-cap rule, or $Y = \emptyset$) at hub $z = i$ with clique $Y = O_i$: deleting $i$ leaves $G_{\mathrm{comp}}[(Z \setminus \{i\}) \sqcup (V \setminus Z)]$ failing with caps $L$ on $Z \setminus \{i\}$ and updated caps $a^{(1)}_v := a_v - \mathbf{1}_{v \in N_G(i) \setminus O_i} \le a_v \le L$ on $V \setminus Z$. Every remaining $i' \in Z \setminus \{i\}$ with $O_{i'} \neq \emptyset$ still satisfies~(i) or~(ii) relative to $Z \setminus \{i\}$ and $a^{(1)}$: if $O_{i'}$ satisfied~(i), $a^{(1)}_y \le a_y < L$ preserves~(i); if $O_{i'}$ satisfied~(ii) with witness $j \in Z \setminus \{i'\}$, either $j \neq i$ (remaining in $Z \setminus \{i\}$) or $j = i$, in which case $O_{i'} \subseteq N_G(i) \setminus O_i$ causes every $y \in O_{i'}$ to drop to $a^{(1)}_y = a_y - 1 < L$, so $O_{i'}$ now satisfies~(i). Applying the induction hypothesis to $Z \setminus \{i\}$ yields failure at $\hat{a}$.
+\item \emph{Case 3b: No $i \in Z$ falls under Case~3a.} Then for every $i \in Z$, $O_i \neq \emptyset$ and~(ii) provides a witness $\sigma(i) \in Z \setminus \{i\}$ with $O_i \subseteq N_G(\sigma(i)) \setminus O_{\sigma(i)}$. Since $Z$ is finite and nonempty, iterating $\sigma$ yields a simple directed cycle $C = (i_0 \to i_1 \to \dots \to i_{r - 1} \to i_0)$ ($r \ge 2$) of distinct vertices in $Z$ with $O_{i_q} \subseteq N_G(i_{q + 1}) \setminus O_{i_{q + 1}}$ for all $q \in \Z / r\Z$.
+
+Hold $O_{i_0}$ in reserve, put $o^{(r)} := i_0$, and for $t = r - 1, r - 2, \dots, 1$ successively apply~(1) to merge the nonadjacent pair $x = i_t$ and $z = o^{(t + 1)}$ (representing $\{i_0, i_{r - 1}, \dots, i_{t + 1}\} \subseteq Z$, nonadjacent to $i_t$ since $Z$ is independent) with common-neighbor set $Y = O_{i_t}$: indeed $\mu(i_t, y) = 1$ since $O_{i_t} \subseteq N_G(i_t)$, while $y \in O_{i_t} \subseteq N_G(i_{t + 1})$ and $i_{t + 1} \in \{i_0, i_{r - 1}, \dots, i_{t + 1}\}$ ensure $\mu(o^{(t + 1)}, y) \ge 1$ (merging vertices preserves $\mu \ge 1$ to every neighbor of any merged constituent because at most one duplicate spoke is suppressed when both endpoints have $\mu \ge 1$). At each step $t$, both $i_t$ and $o^{(t + 1)}$ have cap $L$ and $a_y \le L$ on $O_{i_t}$, so the merged cap is $L + L - L = L$, and because $O_{i_t}$ is already a clique in $G_{\mathrm{comp}}[V \setminus Z]$, zero edges are added on $V \setminus Z$.
+
+After step $t = 1$, $C$ has been merged into one hub $o^{(1)}$ of cap $L$ whose spoke multiplicity to any $v \in V \setminus Z$ is
+\[
+\mu\bigl(o^{(1)}, v\bigr) = \mathbf{1}_{v \in N_G(i_0)} + \sum_{t = 1}^{r - 1} \mathbf{1}_{v \in N_G(i_t) \setminus O_{i_t}}.
+\]
+For every $y \in O_{i_0}$, $\mathbf{1}_{y \in N_G(i_0)} = 1$ and $\mathbf{1}_{y \in N_G(i_1) \setminus O_{i_1}} = 1$ (as $r \ge 2$ and $O_{i_0} \subseteq N_G(i_1) \setminus O_{i_1}$), so $\mu(o^{(1)}, y) \ge 2$. Applying the doubled-spoke rule of~(2) at hub $z = o^{(1)}$ (cap $L$) with clique $Y = O_{i_0}$ ($a_y \le L$) deletes $o^{(1)}$ and decrements each $v \in V \setminus Z$ by $\mu(o^{(1)}, v) - \mathbf{1}_{v \in O_{i_0}} = \sum_{q = 0}^{r - 1} \mathbf{1}_{v \in N_G(i_q) \setminus O_{i_q}}$. Any $i' \in Z \setminus C$ whose witness $\sigma(i')$ belonged to $C$ had every $y \in O_{i'} \subseteq N_G(\sigma(i')) \setminus O_{\sigma(i')}$ decremented to $< L$, so $O_{i'}$ now satisfies~(i). Since $|Z \setminus C| = |Z| - r < |Z|$, strong induction completes the proof.
+\end{itemize}
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Inverse-Series Annihilation and Uncapped Shift Identity for a One-Short Patch]\label{thm:short_patch_annihilation_and_shifts}
+% Lean: EarthMoon.short_patch_annihilation_and_shifts
+Let $H = (V, E)$ be a finite simple graph failing over $\Q$ at caps $a \in \N^V$ such that $b_v := d_H(v) - a_v \ge 1$ for all $v \in V$. Suppose $W \subseteq V$ is nonempty, $i \in W$, and $\GraphPoly_{H[W]}$ admits a row $\theta = b|_W - e_i + t$ ($\coeff{x_W^\theta}{\GraphPoly_{H[W]}} \neq 0$) where $t \in \N^W$ satisfies $t_i = 0$ (so $\theta_i = b_i - 1$ and $\theta_j = b_j + t_j \ge b_j$ for all $j \in W \setminus \{i\}$). Put
+\[
+B := V \setminus W, \quad N := N_H(i) \cap B, \quad k := a_i + 1, \quad r := d_W(i) - b_i + 1, \quad g := |N| = k - r, \quad Q := \GraphPoly_{H[B]},
+\]
+and let $h_s(N) := \coeff{z^s}{\prod_{u \in N} (1 - x_u z)^{-1}} = \sum_{\gamma \in \N^N,\, |\gamma| = s} x_N^\gamma \in \Q[x_B]$ denote the degree-$s$ complete homogeneous symmetric polynomial on $N$ ($h_0(N) = 1$, $h_s(\emptyset) = 0$ for $s \ge 1$). Then:
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Capped inverse-series annihilation.} One has $0 \le r \le k$, and in $R_{B, a|_B}$,
+\begin{equation}\label{eq:s2_patch_ann}
+Q \cdot h_s(N) = 0 \quad \text{in } R_{B, a|_B} \quad \text{for every integer } s > r.
+\end{equation}
+In particular, $x_u^{a_i + 1} Q = 0$ in $R_{B, a|_B}$ for every $u \in N$, and $h_{a_i}(x_u, x_w) Q = \bigl(\sum_{m = 0}^{a_i} x_u^m x_w^{a_i - m}\bigr) Q = 0$ in $R_{B, a|_B}$ for every pair of distinct vertices $u, w \in N$.
+\item \emph{Uncapped translation binomial shift identity.} Assume further that $g = |N| > 0$ (so $r < k$) and that $Q = \GraphPoly_{H[B]}$ admits a row $\eta \in \mathcal{B}_{a|_B}$ ($\coeff{x_B^\eta}{Q} \neq 0$) satisfying $a_u - \eta_u \ge r$ for every $u \in B$. Define $\beta \in \N^V$ by $\beta_i := k = a_i + 1$, $\beta_j := a_j - t_j$ for $j \in W \setminus \{i\}$, and $\beta|_B := \eta$, and write $c(\gamma) := \coeff{x^\gamma}{\GraphPoly_H}$ for $\gamma \in \N^V$. Then $c(\beta) = \pm \bigl(\coeff{x_W^\theta}{\GraphPoly_{H[W]}}\bigr)\bigl(\coeff{x_B^\eta}{Q}\bigr) \neq 0$, and for every integer $q$ with $r < q \le k$,
+\begin{equation}\label{eq:s2_patch_shift}
+\sum_{\substack{n \in \N^B \\ |n| = q}} c(\beta - q e_i + n) \prod_{u \in B} \binom{\eta_u + n_u}{n_u} = (-1)^{q - r} \binom{k}{q} \binom{q - 1}{r} c(\beta).
+\end{equation}
+In particular, at $q = r + 1$, there exists at least one vertex $u_0 \in B$ of exact slack $a_{u_0} - \eta_{u_0} = r$ such that $c\bigl(\beta - (r + 1) e_i + (r + 1) e_{u_0}\bigr)$ is nonzero and has sign opposite to $c(\beta)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Since $\coeff{x_W^\theta}{\GraphPoly_{H[W]}} \neq 0$, Proposition~\ref{prop:capped_ring_semantics}(1) gives $|\theta| = e_H(W)$ and $0 \le \theta_w \le d_W(w)$ for all $w \in W$. Hence $r = d_W(i) - (b_i - 1) = d_W(i) - \theta_i \ge 0$, $g = |N| = d_H(i) - d_W(i) = (a_i + b_i) - (r + b_i - 1) = a_i + 1 - r = k - r \ge 0$ (so $0 \le r \le k$), and for each $j \in W \setminus \{i\}$, $b_j + t_j = \theta_j \le d_W(j) \le d_H(j) = a_j + b_j$ implies $0 \le a_j - t_j \le a_j$.
+
+\begin{enumerate}[label=(\arabic*)]
+\item Write $X := x_i$ and factor $\GraphPoly_H$ across $V = (W \setminus \{i\}) \sqcup \{i\} \sqcup B$ (orienting cut edges from $W$ to $B$ as $(x_w - x_u)$ and absorbing the global orientation sign $\varepsilon \in \{\pm 1\}$ of Proposition~\ref{prop:capped_ring_semantics}(1)):
+\[
+\GraphPoly_H(x_V) = Q(x_B) \Bigl(\prod_{u \in N} (X - x_u)\Bigr) M(x_{W \setminus \{i\}}, X, x_B),
+\]
+where $M := \varepsilon \, \GraphPoly_{H[W]}(x_{W \setminus \{i\}}, X) \prod_{j \in W \setminus \{i\}} \prod_{u \in N_B(j)} (x_j - x_u)$ is homogeneous of total degree $e_H(W) + e_H(W \setminus \{i\}, B)$. Summing $a_w + b_w = d_H(w) = d_W(w) + d_B(w)$ over $w \in W$ gives $a(W) + b(W) = 2 e_H(W) + e_H(W, B)$, while summing $\theta_w$ over $w \in W$ gives $e_H(W) = b(W) - 1 + |t|$. Eliminating $b(W)$ yields $e_H(W) + e_H(W, B) = a(W) + 1 - |t|$; subtracting $g = e_H(\{i\}, B) = a_i + 1 - r$ leaves $\deg(M) = \sum_{j \in W \setminus \{i\}} (a_j - t_j) + r$. Extracting $\prod_{j \in W \setminus \{i\}} x_j^{a_j - t_j}$ from $\GraphPoly_H$ in $\Q[x_V]$ therefore gives
+\begin{equation}\label{eq:s2_patch_extract}
+\Phi(X, x_B) := \coeff{\prod_{j \in W \setminus \{i\}} x_j^{a_j - t_j}}{\GraphPoly_H}
+= Q(x_B) \Bigl(\prod_{u \in N} (X - x_u)\Bigr) \sum_{s = 0}^r X^{r - s} A_s(x_B) \in \Q[x_B, X],
+\end{equation}
+where each $A_s(x_B) \in \Q[x_B]$ is homogeneous of degree $s$. Setting $x_B = 0$ in $M$ turns $\prod_{u \in N_B(j)} (x_j - 0)$ into $x_j^{d_B(j)}$; since $(a_j - t_j) - d_B(j) = (d_H(j) - b_j - t_j) - d_B(j) = d_W(j) - \theta_j$ and $r = d_W(i) - \theta_i$, we have $A_0 = \varepsilon \, \coeff{x_W^{d_W - \theta}}{\GraphPoly_{H[W]}}$. In the Laurent ring $\Q[x_w^{\pm 1} : w \in W]$, $\bigl(\prod_{w \in W} x_w^{d_W(w)}\bigr) \GraphPoly_{H[W]}(x_W^{-1}) = \prod_{uw \in E(H[W])} x_u x_w (x_u^{-1} - x_w^{-1}) = (-1)^{e_H(W)} \GraphPoly_{H[W]}(x_W)$, so $\coeff{x_W^{d_W - \theta}}{\GraphPoly_{H[W]}} = (-1)^{e_H(W)} \coeff{x_W^\theta}{\GraphPoly_{H[W]}}$ and hence $A_0 = \varepsilon (-1)^{e_H(W)} \coeff{x_W^\theta}{\GraphPoly_{H[W]}} \in \Q^\times$.
+
+Reduce~\eqref{eq:s2_patch_extract} modulo $\CapIdeal_{a|_B}$ into $R_{B, a|_B}[X]$, where $\deg_X \Phi = g + r = k = a_i + 1$. Because $\GraphPoly_H \in \CapIdeal_a$ (Definition~\ref{def:capped_ring}) and $0 \le a_j - t_j \le a_j$ for all $j \in W \setminus \{i\}$, Proposition~\ref{prop:capped_ring_semantics}(2) forces $\coeff{X^m}{\Phi(X, x_B)} = 0$ in $R_{B, a|_B}$ for all $0 \le m \le a_i = k - 1$. Only the $X^k$-term $A_0 Q$ survives:
+\[
+Q \Bigl(\prod_{u \in N} (X - x_u)\Bigr) \Bigl(\sum_{s = 0}^r X^{r - s} A_s(x_B)\Bigr) = A_0 Q \, X^k \quad \text{in } R_{B, a|_B}[X].
+\]
+Reversing $X$ at degree $k$ ($X \mapsto z^{-1}$ multiplied by $z^k$) gives in $R_{B, a|_B}[z] \subseteq R_{B, a|_B}[[z]]$:
+\[
+Q \Bigl(\prod_{u \in N} (1 - x_u z)\Bigr) \Bigl(\sum_{s = 0}^r A_s(x_B) z^s\Bigr) = A_0 Q.
+\]
+Since $A_0 \in \Q^\times$ and $\prod_{u \in N} (1 - x_u z)$ has constant term $1$, multiplying in $R_{B, a|_B}[[z]]$ by $A_0^{-1} \prod_{u \in N} (1 - x_u z)^{-1} = A_0^{-1} \sum_{s = 0}^\infty h_s(N) z^s$ yields $\sum_{s = 0}^\infty Q h_s(N) z^s = A_0^{-1} \sum_{s = 0}^r Q A_s(x_B) z^s$; comparing coefficients of $z^s$ proves~\eqref{eq:s2_patch_ann}. Multiplying that power-series identity by $\prod_{u' \in N \setminus \{u\}} (1 - x_{u'} z)$ (degree $g - 1 = a_i - r$) gives $\sum_{s = 0}^\infty Q x_u^s z^s$ of degree $\le a_i$, whose $z^{a_i + 1}$-coefficient gives $x_u^{a_i + 1} Q = 0$; multiplying instead by $\prod_{u' \in N \setminus \{u, w\}} (1 - x_{u'} z)$ (degree $g - 2 = a_i - 1 - r$) gives $\sum_{s = 0}^\infty Q h_s(x_u, x_w) z^s$ of degree $\le a_i - 1$, whose $z^{a_i}$-coefficient gives $h_{a_i}(x_u, x_w) Q = 0$.
+
+\item From~\eqref{eq:s2_patch_extract}, $c(\beta) = \coeff{x_B^\eta X^k}{\Phi(X, x_B)} = A_0 \, \coeff{x_B^\eta}{Q} \neq 0$, and Proposition~\ref{prop:capped_ring_semantics}(1) gives $|\eta| = e_H(B)$. Apply the uncapped $\Q$-algebra homomorphism $\tau_z : \Q[x_B, X] \to \Q[x_B, X, z]$ sending $x_u \mapsto x_u + z$ ($u \in B$) and $X \mapsto X$, and extract $\coeff{x_B^\eta X^{k - q} z^q}{\tau_z(\Phi)}$ for $0 \le q \le k$:
+\begin{itemize}
+\item Expanding $\Phi(X, x_B) = \sum_{q = 0}^k \sum_{\mu \in \N^B} c(\beta - q e_i - \eta + \mu) X^{k - q} x_B^\mu$ under $x_u \mapsto x_u + z$, a term contributes $x_B^\eta z^q$ precisely when $\mu = \eta + n$ with $n \in \N^B$ and $|n| = q$, giving the left-hand side of~\eqref{eq:s2_patch_shift}.
+\item On the right-hand side of~\eqref{eq:s2_patch_extract}, every difference $(x_u + z) - (x_w + z) = x_u - x_w$ is translation-invariant, so $\tau_z(Q(x_B)) = Q(x_B)$. Since $Q(x_B)$ is already homogeneous of $x_B$-degree $e_H(B) = |\eta|$ and all other factors have nonnegative $x_B$-degrees, extracting $x_B^\eta$ takes $\coeff{x_B^\eta}{Q}$ from $Q(x_B)$ and evaluates $x_B = 0$ in the remaining factors, where $\prod_{u \in N} (X - z - 0) = (X - z)^g$ and $A_s(\mathbf{1}_B z) = A_s(\mathbf{1}_B) z^s$. Hence $\coeff{x_B^\eta X^{k - q} z^q}{\tau_z(\Phi)} = \bigl(\coeff{x_B^\eta}{Q}\bigr) \cdot \coeff{w^q}{D(w)}$, where $D(w) := (1 - w)^g \sum_{s = 0}^r A_s(\mathbf{1}_B) w^s \in \Q[w]$.
+\end{itemize}
+For every $q \in \{1, \dots, r\}$ and $n \in \N^B$ with $|n| = q \le r$, the multi-index $\gamma := \beta - q e_i + n$ has $\gamma_i = k - q = a_i + 1 - q \in [g, a_i] \subseteq [0, a_i]$ (as $g > 0$), $\gamma_j = a_j - t_j \in [0, a_j]$ ($j \in W \setminus \{i\}$), and $\gamma_u = \eta_u + n_u \le \eta_u + r \le a_u$ ($u \in B$), so $\gamma \in \mathcal{B}_a$ and $c(\gamma) = 0$ by Proposition~\ref{prop:capped_ring_semantics}(2). Dividing by $\coeff{x_B^\eta}{Q} \neq 0$ gives $\coeff{w^q}{D(w)} = 0$ for $1 \le q \le r$, while $\coeff{w^0}{D(w)} = A_0$. Thus $D(w) \equiv A_0 \pmod{w^{r + 1}}$, uniquely fixing $\sum_{s = 0}^r A_s(\mathbf{1}_B) w^s = A_0 \sum_{s = 0}^r \binom{g + s - 1}{s} w^s$. Put $\tilde{D}(w) := A_0^{-1} D(w) = (1 - w)^g \sum_{s = 0}^r \binom{g + s - 1}{s} w^s$. Differentiating via $s \binom{g + s - 1}{s} = g \binom{g + s - 1}{s - 1}$ and $\binom{g + s}{s} - \binom{g + s - 1}{s - 1} = \binom{g + s - 1}{s}$ telescopes all powers below $w^r$:
+\[
+\tilde{D}'(w) = -g \binom{g + r}{r} w^r (1 - w)^{g - 1} = -k \binom{k - 1}{r} \sum_{m = 0}^{g - 1} (-1)^m \binom{g - 1}{m} w^{r + m},
+\]
+using $g + r = k$ and $g \binom{k}{r} = k \binom{k - 1}{r}$. Integrating term-by-term for $q = r + 1 + m \in \{r + 1, \dots, k\}$ gives $\coeff{w^q}{\tilde{D}(w)} = -\frac{k}{q} \binom{k - 1}{r} (-1)^{q - r - 1} \binom{k - r - 1}{q - r - 1} = (-1)^{q - r} \binom{k}{q} \binom{q - 1}{r}$; multiplying by $A_0 \coeff{x_B^\eta}{Q} = c(\beta)$ proves~\eqref{eq:s2_patch_shift}. At $q = r + 1$, every $n \in \N^B$ of sum $r + 1$ satisfies $\eta + n \in \mathcal{B}_{a|_B}$ (forcing $c(\beta - (r + 1)e_i + n) = 0$) except when $n = (r + 1) e_{u_0}$ is supported on a single vertex $u_0 \in B$ with $a_{u_0} - \eta_{u_0} = r$; since the right-hand side of~\eqref{eq:s2_patch_shift} is $-\binom{k}{r + 1} c(\beta) \neq 0$ and all binomial weights $\binom{\eta_u + n_u}{n_u}$ are positive, at least one such $u_0$ has $c(\beta - (r + 1)e_i + (r + 1)e_{u_0})$ nonzero of sign opposite to $c(\beta)$.
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[Reciprocal Variable Reversal and Forced-Cut Gluing]\label{lem:reciprocal_reversal}
+% Lean: EarthMoon.reciprocal_reversal_and_cut_gluing
+Let $G = (V, E)$ be a finite simple graph.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Reciprocal variable inversion.} For every subset $A \subseteq V$ with internal degree vector $d_A(u) := d_{G[A]}(u)$ ($u \in A$) and every $\alpha \in \N^A$ with $0 \le \alpha_u \le d_A(u)$ for all $u \in A$ (noting $\coeff{x_A^\alpha}{\GraphPoly_{G[A]}} = 0$ if $\alpha_{u_0} > d_A(u_0)$ for some $u_0 \in A$),
+\[
+\coeff{x_A^{d_A - \alpha}}{\GraphPoly_{G[A]}} = (-1)^{e_G(A)} \coeff{x_A^\alpha}{\GraphPoly_{G[A]}}.
+\]
+\item \emph{Maximal-degree forced-cut gluing.} Let $a \in \Z^V$ be integer caps with demands $b_v := d_G(v) - a_v$ ($v \in V$), let $A \subseteq V$, put $R := V \setminus A$, and assume $G[R]$ survives at inherited caps $a|_R$ (automatic when $R = \emptyset$).
+\begin{enumerate}[label=(\alph*)]
+\item If $G[A]$ survives at reduced caps $a'_u := a_u - d_R(u)$ ($u \in A$), then $G$ survives at caps $a$.
+\item If $A \neq \emptyset$ and $A$ pays $b|_A$, then $a_u \ge 0$ for all $u \in A$ and $G$ survives at caps $a$.
+\end{enumerate}
+\item \emph{Proper-survival nonpayment criterion.} If $G$ fails at caps $a \in \N^V$ and every proper induced subgraph $G[Z]$ ($Z \subsetneq V$) survives at inherited caps $a|_Z$, then $b_v = d_G(v) - a_v \ge 1$ for every $v \in V$ and no nonempty subset $A \subseteq V$ pays $b$. Conversely, if $V \neq \emptyset$, $a \in \N^V$, and no nonempty subset $A \subseteq V$ pays $b = d_G - a$, then $G$ fails at caps $a$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We use Definition~\ref{def:graph_polynomial}, Definition~\ref{def:capped_ring}, and Proposition~\ref{prop:capped_ring_semantics}.
+\begin{enumerate}[label=(\arabic*)]
+\item In the Laurent polynomial ring $\Q[x_u^{\pm 1} : u \in A]$, substituting $x_u \mapsto x_u^{-1}$ transforms each factor $(x_u - x_w)$ via $x_u x_w (x_u^{-1} - x_w^{-1}) = -(x_u - x_w)$. Since $\prod_{uw \in E(G[A])} (x_u x_w) = \prod_{u \in A} x_u^{d_A(u)}$, we obtain $\bigl(\prod_{u \in A} x_u^{d_A(u)}\bigr) \GraphPoly_{G[A]}(x_A^{-1}) = (-1)^{e_G(A)} \GraphPoly_{G[A]}(x_A)$ in $\Q[x_A]$; extracting $\coeff{x_A^{d_A - \alpha}}{(\cdot)}$ proves the identity.
+
+\item Choose $\eta \in \mathcal{B}_{a|_R}$ with $\coeff{x_R^\eta}{\GraphPoly_{G[R]}} \neq 0$ (Proposition~\ref{prop:capped_ring_semantics}(2); for $R = \emptyset$, $\eta = 0$ and $\GraphPoly_\emptyset = 1$).
+\begin{enumerate}[label=(\alph*)]
+\item If $G[A]$ survives at $a'$, then $a' \in \N^A$ and there exists $\tilde{\gamma} \in \mathcal{B}_{a'}$ with $\coeff{x_A^{\tilde{\gamma}}}{\GraphPoly_{G[A]}} \neq 0$ and $|\tilde{\gamma}| = e_G(A)$ (Proposition~\ref{prop:capped_ring_semantics}(1)). Set $\gamma_u := \tilde{\gamma}_u + d_R(u) \le a'_u + d_R(u) = a_u$ for $u \in A$ and $\gamma|_R := \eta$.
+\item If $A \neq \emptyset$ pays $b|_A$, choose a row $\theta \in \N^A$ of $\GraphPoly_{G[A]}$ with $b_u \le \theta_u \le d_A(u)$ on $A$ and $|\theta| = e_G(A)$. By~(1), $\tilde{\gamma} := d_A - \theta \in \N^A$ satisfies $\coeff{x_A^{\tilde{\gamma}}}{\GraphPoly_{G[A]}} = (-1)^{e_G(A)} \coeff{x_A^\theta}{\GraphPoly_{G[A]}} \neq 0$ and $|\tilde{\gamma}| = 2 e_G(A) - e_G(A) = e_G(A)$. Set $\gamma_u := \tilde{\gamma}_u + d_R(u) = d_G(u) - \theta_u \le d_G(u) - b_u = a_u$ for $u \in A$ (in particular $a_u \ge \gamma_u \ge 0$) and $\gamma|_R := \eta$.
+\end{enumerate}
+In both cases, $\gamma \in \mathcal{B}_a$ and $\sum_{u \in A} \gamma_u = e_G(A) + e_G(A, R)$. Orienting cut edges from $A$ to $R$ gives $\GraphPoly_G(x_A, x_R) = \pm \GraphPoly_{G[A]}(x_A) \GraphPoly_{G[R]}(x_R) \prod_{uw \in E_G(A, R),\, u \in A} (x_u - x_w)$ (Proposition~\ref{prop:capped_ring_semantics}(1)). Because $\GraphPoly_{G[A]}(x_A)$ is homogeneous of $x_A$-degree $e_G(A)$, $\GraphPoly_{G[R]}(x_R)$ has $x_A$-degree $0$, and there are $e_G(A, R)$ cut factors each of $x_A$-degree at most $1$, achieving total $x_A$-degree $e_G(A) + e_G(A, R)$ forces every cut factor $(x_u - x_w)$ to select $+x_u$ (contributing $\prod_{u \in A} x_u^{d_R(u)}$ and zero $x_R$-degree). Thus $\coeff{x^\gamma}{\GraphPoly_G} = \pm \bigl(\coeff{x_A^{\tilde{\gamma}}}{\GraphPoly_{G[A]}}\bigr)\bigl(\coeff{x_R^\eta}{\GraphPoly_{G[R]}}\bigr) \neq 0$, so $G$ survives at $a$ by Proposition~\ref{prop:capped_ring_semantics}(2).
+
+\item If $G$ fails at $a \in \N^V$ and all proper induced subgraphs survive, then any nonempty $A \subseteq V$ has proper complement $R = V \setminus A \subsetneq V$ surviving at $a|_R$, so~(2b) forbids $A$ from paying $b$. For each singleton $A = \{v\}$, $\GraphPoly_{G[\{v\}]} = 1$ has row $\theta_v = 0$, so nonpayment forces $b_v > 0$, i.e., $b_v \ge 1$. Conversely, if $V \neq \emptyset$, $a \in \N^V$, and $G$ survived at $a$, some $\alpha \in \mathcal{B}_a$ would satisfy $\coeff{x^\alpha}{\GraphPoly_G} \neq 0$ (hence $\alpha_v \le d_G(v)$), and~(1) on $A = V$ would give $\coeff{x^{d_G - \alpha}}{\GraphPoly_G} = (-1)^{|E|} \coeff{x^\alpha}{\GraphPoly_G} \neq 0$ with $d_G(v) - \alpha_v \ge d_G(v) - a_v = b_v$, making $V$ pay $b$.
+\end{enumerate}
+\end{proof}
+
+\subsection{Least-Order Loaded Failures, Unit Matchings, and Short-Clique Boundaries}
+
+\begin{definition}[Admissible Degree-Loss Loaded Failures, Least-Order Minima, Potentials, and Charged Restrictions]\label{def:loaded_failure}
+% Lean: EarthMoon.LoadedMinFailure
+Let $D = (V(D), E(D))$ be a finite simple biplanar graph failing cap $10$ ($\GraphPoly_D \in \CapIdeal_{10 \cdot \mathbf{1}_{V(D)}}$), and define $K : \N \to \N$ by $K(m) := \min(4m, 11)$.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Admissible and least-order loaded failures.} An \emph{admissible loaded failure} inside $D$ is a pair $(Y, p)$ where $Y = D[V(Y)]$ is an induced subgraph of $D$ and $p : V(Y) \to \N$ is an integral degree-loss load vector satisfying:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Degree-loss ceiling:} $0 \le p_v \le d_D(v) - d_Y(v)$ for every $v \in V(Y)$;
+\item \emph{Hereditary subset budget:} $e_Y(Z) + p(Z) \le 6|Z| + K(|Z|)$ for every $Z \subseteq V(Y)$;
+\item \emph{Loaded cap failure:} $Y$ fails at caps $a_v := 10 - p_v$ ($v \in V(Y)$).
+\end{enumerate}
+A \emph{least-order loaded failure} inside $D$ is an admissible loaded failure $(Y, p)$ minimizing $|Y| := |V(Y)|$ over all admissible loaded failures in $D$.
+\item \emph{Demands, subset potential, global excess, and vertex classes.} On $(Y, p)$, define the \emph{demand} $b_v := d_Y(v) - a_v = d_Y(v) + p_v - 10$ ($v \in V(Y)$), the \emph{potential}
+\[
+\DelPot(X) := 4|X| + b(X) - e_Y(X) \qquad (X \subseteq V(Y)),
+\]
+and the \emph{global excess} $h := \DelPot(V(Y)) = e(Y) + p(Y) - 6|Y|$ (writing $\DelPot(Y) := \DelPot(V(Y))$ and $p(Y) := p(V(Y))$). Partition $V(Y)$ into \emph{units} $L := \{v \in V(Y) : b_v = 1\}$, \emph{doubles} $W := \{v \in V(Y) : b_v = 2\}$, and \emph{active centers} $T := \{v \in V(Y) : b_v \ge 3\} = T_3 \sqcup T_{\ge 4}$, where $T_3 := \{v \in V(Y) : b_v = 3\}$ (\emph{low centers}) and $T_{\ge 4} := \{v \in V(Y) : b_v \ge 4\}$ (\emph{high centers}). For $z \in T$, write $l_z := |N_Y(z) \cap L|$ and $\pi_z := |N_Y(z) \cap T|$. A unit $x \in L$ is \emph{isolated} if $N_Y(x) \cap L = \emptyset$ and \emph{mated} (or \emph{matched}) if $|N_Y(x) \cap L| = 1$.
+\item \emph{Charged induced restrictions.} On an induced subgraph $F = Y[V(F)] \subseteq Y$ carrying integral charges $Q : V(F) \to \N$ with $0 \le Q_v \le d_D(v) - d_F(v)$ for all $v \in V(F)$ (in particular whenever $p|_{V(F)} \le Q \le p|_{V(F)} + d_{V(Y) \setminus V(F)}$), define residual caps $a^Q_v := 10 - Q_v$, residual demands $c_v := d_F(v) + Q_v - 10$, residual potential
+\[
+\PiPot_F(S) := 4|S| + c(S) - e_F(S) \qquad (S \subseteq V(F)),
+\]
+and residual excess $H := \PiPot_F(V(F)) = e(F) + Q(F) - 6|F|$ (also written $\PiPot_F(F)$). A vertex $v \in V(F)$ is a \emph{$c$-unit} if $c_v = 1$ and a \emph{$c$-double} if $c_v = 2$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Existence and Structural Properties of a Least-Order Loaded Failure]\label{thm:loaded_minimum_properties}
+% Lean: EarthMoon.loaded_minimum_properties
+Let $D$ be any finite simple biplanar graph failing cap $10$.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Existence.} The unloaded pair $(D, 0)$ is an admissible loaded failure in $D$; hence a least-order loaded failure $(Y, p)$ in $D$ exists.
+\end{enumerate}
+Fix any least-order loaded failure $(Y, p)$ in $D$, with caps $a_v = 10 - p_v$, demands $b_v = d_Y(v) + p_v - 10$, potential $\DelPot$, excess $h = \DelPot(Y)$, and units $L = \{v \in V(Y) : b_v = 1\}$. Then:
+\begin{enumerate}[label=(\arabic*),resume]
+\item \emph{Telescoping potential identity.} For every $X \subseteq V(Y)$, $\DelPot(X) = e_Y(X) + e_Y(X, V(Y) \setminus X) + p(X) - 6|X|$ (so $\DelPot(\emptyset) = 0$ and $\DelPot(Y) = h$), and for all $Z \subseteq X \subseteq V(Y)$,
+\begin{equation}\label{eq:s2_loaded_telescope}
+\DelPot(X) - \DelPot(X \setminus Z) = e_Y(Z) + p(Z) + e_Y(Z, V(Y) \setminus X) - 6|Z|.
+\end{equation}
+In particular, $e_Y(Z) + p(Z) - 6|Z| = h - \DelPot(V(Y) \setminus Z)$ for every $Z \subseteq V(Y)$.
+\item \emph{Proper survival, nonpayment, positive demands, and minimum order.} Every proper induced subgraph $Y[Z]$ ($Z \subsetneq V(Y)$) survives at inherited caps $a|_Z$; no nonempty subset $U \subseteq V(Y)$ pays $b$; $b_v \ge 1$ for every $v \in V(Y)$; and $|Y| \ge 9$ (so $h \le K(|Y|) = 11$).
+\item \emph{Strict subset potential floor and load ceiling.} Every nonempty proper subset $X \subsetneq V(Y)$ satisfies $\DelPot(X) > K(|X|) = \min(4|X|, 11)$, i.e.,
+\[
+\DelPot(X) \ge 5 \quad (|X| = 1), \qquad
+\DelPot(X) \ge 9 \quad (|X| = 2), \qquad
+\DelPot(X) \ge 12 \quad (3 \le |X| \le |Y| - 1).
+\]
+Consequently, $6 \le h \le 11$ and every $v \in V(Y)$ satisfies $0 \le p_v \le h - 6 \le 5$ ($5 \le a_v \le 10$).
+\item \emph{Independent zero-specialization survival.} Let $U \subseteq V(Y)$ with $|U| \ge 2$, put $R := V(Y) \setminus U$, and let $Q := \GraphPoly_{Y[R]} \in R_{R, a|_R}$.
+\begin{enumerate}[label=(\alph*)]
+\item If $|U| \ge 3$, then $Q|_{x_B = 0} \neq 0$ in $R_{R \setminus B, a|_{R \setminus B}}$ for every independent set $B \subseteq R$ of size $|B| \le 2$.
+\item If $|U| = 2$, then $Q|_{x_w = 0} \neq 0$ for every $w \in R$, and $Q|_{x_w = x_{w'} = 0} \neq 0$ for every nonadjacent pair $B = \{w, w'\} \subseteq R$ satisfying $p_w + p_{w'} \ge h - 8$.
+\end{enumerate}
+\item \emph{Unit-edge and connected unit-triple boundaries.}
+\begin{enumerate}[label=(\alph*)]
+\item For every edge $uv$ of $Y[L]$ and endpoint $i \in \{u, v\}$, every $x \in N_Y(i) \setminus \{u, v\}$ satisfies $p_x \ge p_i$; if $p_i \ge 2$, then $N_Y(i) \setminus \{u, v\}$ is a clique and $p_i \ge 3$.
+\item For every $3$-element subset $U \subseteq L$ with $Y[U]$ connected and every $i \in U$, $N_Y(i) \setminus U$ is a clique and every $x \in N_Y(i) \setminus U$ satisfies $p_x \ge p_i$.
+\end{enumerate}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+We establish the six properties in turn.
+\begin{enumerate}[label=(\arabic*)]
+\item Test $(D, 0)$ against Definition~\ref{def:loaded_failure}(1): $0 \le d_D(v) - d_D(v)$ and cap-$10$ failure hold by hypothesis, while for any $Z \subseteq V(D)$, $D[Z]$ is biplanar by Lemma~\ref{lem:planar_heredity} and hence satisfies $e_D(Z) \le 6|Z| + K(|Z|)$ by Lemma~\ref{lem:euler_planar_biplanar} (specifically, $e_D(Z) \le 1 \le 6|Z|$ for $|Z| \le 2$ and $e_D(Z) \le 6|Z| - 12 < 6|Z| + K(|Z|)$ for $|Z| \ge 3$). Since $\GraphPoly_\emptyset = 1 \notin \CapIdeal_\emptyset$, every admissible $(Y, p)$ has $1 \le |Y| \le |V(D)|$, so a least-order $(Y, p)$ exists.
+
+\item Taking $Z = \{v\}$ in Definition~\ref{def:loaded_failure}(1b) gives $p_v \le 6 + 4 = 10$, so $a_v = 10 - p_v \ge 0$. Summing $b_v = d_Y(v) + p_v - 10$ over $X \subseteq V(Y)$ and substituting $\sum_{v \in X} d_Y(v) = 2 e_Y(X) + e_Y(X, V(Y) \setminus X)$ yields $\DelPot(X) = e_Y(X) + e_Y(X, V(Y) \setminus X) + p(X) - 6|X|$. Because $e_Y(X) + e_Y(X, V(Y) \setminus X)$ counts all edges of $Y$ meeting $X$, partitioning those edges for $Z \subseteq X$ into edges meeting $X \setminus Z$ and edges disjoint from $X \setminus Z$ (which have one end in $Z$ and the other in $Z \sqcup (V(Y) \setminus X)$) proves~\eqref{eq:s2_loaded_telescope}. Setting $X = V(Y)$ gives $e_Y(Z) + p(Z) - 6|Z| = h - \DelPot(V(Y) \setminus Z)$.
+
+\item For any nonempty proper $Z \subsetneq V(Y)$, $(Y[Z], p|_Z)$ satisfies $p_v \le d_D(v) - d_Y(v) \le d_D(v) - d_{Y[Z]}(v)$ and inherits every subset budget from $(Y, p)$, so $|Z| < |Y|$ forces $Y[Z]$ to survive at $a|_Z$ (and $Y[\emptyset]$ survives trivially). Lemma~\ref{lem:reciprocal_reversal}(3) then implies $b_v \ge 1$ for all $v \in V(Y)$ and that no nonempty $U \subseteq V(Y)$ pays $b$. Put $n := |Y| \ge 1$. If $n = 1$, $d_Y(v) = 0$ and $a_v \ge 0$ give $b_v = -a_v \le 0$, impossible. If $n = 2$, $b_v \ge 1$ and $d_Y(v) \le 1$ force $e(Y) = 1$ and $a_1 = a_2 = 0$ ($p_1 = p_2 = 10$), giving $e(Y) + p(Y) = 21 > 12 + K(2) = 20$, violating Definition~\ref{def:loaded_failure}(1b). If $3 \le n \le 8$, $b(Y) \ge n$ and $e(Y) \le \binom{n}{2}$ give $h = \DelPot(Y) \ge 5n - \binom{n}{2} = \frac{n(11 - n)}{2} \ge 12 > K(n)$, again contradicting Definition~\ref{def:loaded_failure}(1b). Hence $|Y| \ge 9$ and $h \le K(|Y|) = 11$.
+
+\item Notice $K(s + t) = \min(4s + 4t, 11) \le \min(4s, 11) + \min(4t, 11) = K(s) + K(t)$ for all $s, t \in \N$. Suppose some nonempty proper $X \subsetneq V(Y)$ satisfies $\DelPot(X) \le K(|X|)$, and choose an inclusion-minimal such $X$; then every proper $X' \subsetneq X$ satisfies $\DelPot(X') \ge K(|X'|)$ (with $\DelPot(\emptyset) = 0 = K(0)$). Equip $Y[X]$ with loads $p'_v := p_v + d_{V(Y) \setminus X}(v)$ ($v \in X$). Then $0 \le p'_v \le (d_D(v) - d_Y(v)) + (d_Y(v) - d_{Y[X]}(v)) = d_D(v) - d_{Y[X]}(v)$, and for every $Z \subseteq X$, \eqref{eq:s2_loaded_telescope} gives
+\[
+\begin{aligned}
+e_Y(Z) + p'(Z) - 6|Z| &= e_Y(Z) + p(Z) + e_Y(Z, V(Y) \setminus X) - 6|Z| \\
+&= \DelPot(X) - \DelPot(X \setminus Z) \le K(|X|) - K(|X \setminus Z|) \le K(|Z|).
+\end{aligned}
+\]
+Since $1 \le |X| < |Y|$, least-order minimality of $(Y, p)$ forces $Y[X]$ to survive at caps $10 - p'_v = a_v - d_{V(Y) \setminus X}(v)$. Because $Y[V(Y) \setminus X]$ also survives at $a|_{V(Y) \setminus X}$ by~(3), Lemma~\ref{lem:reciprocal_reversal}(2a) implies $Y$ survives at $a$, a contradiction. Thus $\DelPot(X) > K(|X|)$ for all $\emptyset \neq X \subsetneq V(Y)$. Taking $X = V(Y) \setminus \{v\}$ ($|X| \ge 8 \ge 3 \implies \DelPot(X) \ge 12$) in~(2) gives $p_v - 6 = h - \DelPot(V(Y) \setminus \{v\}) \le h - 12$, so $0 \le p_v \le h - 6 \le 5$ and $h \ge 6$.
+
+\item Let $B \subseteq R = V(Y) \setminus U$ be independent of size $|B| \le 2$, put $R' := R \setminus B$, and set $p'_w := p_w + d_B(w)$ for $w \in R'$. Since $p_w \le 5$ and $|B| \le 2$, $0 \le p'_w \le 7 \le 10$ ($a'_w := 10 - p'_w = a_w - d_B(w) \ge 3$) and $p'_w \le d_D(w) - d_{Y[R']}(w)$. By Proposition~\ref{prop:capped_ring_semantics}(4), $Q|_{x_B = 0} \neq 0$ in $R_{R', a|_{R'}}$ iff $Y[R']$ survives at caps $a'$. If $R' = \emptyset$, $Y[\emptyset]$ survives trivially. If $R' \neq \emptyset$, then $|R'| \le |Y| - |U| < |Y|$, $e_Y(Z) + p'(Z) \le 7 \le 6 + K(1)$ for $|Z| = 1$, $e_Y(Z) + p'(Z) \le 1 + 14 \le 12 + K(2)$ for $|Z| = 2$, and for any $Z \subseteq R'$ with $|Z| \ge 3$, setting $X := V(Y) \setminus (Z \sqcup B) \supseteq U$ ($X \subsetneq V(Y)$) and using $e_Y(B) = 0$ in~(2) gives
+\[
+e_Y(Z) + p'(Z) - 6|Z| = \bigl(e_Y(Z \sqcup B) + p(Z \sqcup B) - 6|Z \sqcup B|\bigr) + 6|B| - p(B) = h - \DelPot(X) + 6|B| - p(B).
+\]
+In~(5a) ($|U| \ge 3$), $|X| \ge 3 \implies \DelPot(X) \ge 12$, giving $h - \DelPot(X) + 6|B| - p(B) \le 11 - 12 + 12 = 11 = K(|Z|)$. In~(5b) ($|U| = 2$), $|X| \ge 2 \implies \DelPot(X) \ge 9$, giving $\le 11 - 9 + 6 = 8 \le 11$ when $|B| = 1$, and $\le h - 9 + 12 - (h - 8) = 11$ when $|B| = 2$ with $p(B) \ge h - 8$. Hence $(Y[R'], p')$ cannot fail by least-order minimality of $(Y, p)$, proving $Q|_{x_B = 0} \neq 0$.
+
+\item Suppose $U \subseteq V(Y)$ with $|U| \ge 2$ admits a row $\theta$ of $\GraphPoly_{Y[U]}$ with $\theta_i = b_i - 1$ ($i \in U$) and $\theta_j \ge b_j$ ($j \in U \setminus \{i\}$), and put $S := N_Y(i) \setminus U$, $R := V(Y) \setminus U$, and $Q := \GraphPoly_{Y[R]}$. By Theorem~\ref{thm:short_patch_annihilation_and_shifts}(1), $x_x^{a_i + 1} Q = 0$ in $R_{R, a|_R}$ for every $x \in S$: because $Q|_{x_x = 0} \neq 0$ by~(5), $a_x \ge a_i + 1$ would give $\coeff{x_x^{a_i + 1}}{(x_x^{a_i + 1} Q)} = Q|_{x_x = 0} \neq 0$ (Proposition~\ref{prop:capped_ring_semantics}(2)), so $a_x \le a_i$ ($p_x \ge p_i$). For any distinct nonadjacent $x, y \in S$, Theorem~\ref{thm:short_patch_annihilation_and_shifts}(1) gives $h_{a_i}(x_x, x_y) Q = 0$ in $R_{R, a|_R}$; since $a_x, a_y \ge 5$ by~(4) implies $a_x + a_y \ge 10 \ge a_i$, $m := \min(a_i, a_x)$ satisfies $0 \le m \le a_x$ and $0 \le a_i - m \le a_y$, so extracting $\coeff{x_x^m x_y^{a_i - m}}{(h_{a_i}(x_x, x_y) Q)} = Q|_{x_x = x_y = 0}$ forces $Q|_{x_x = x_y = 0} = 0$, which contradicts~(5a) when $|U| \ge 3$ and forces $p_x + p_y \le h - 9$ by~(5b) when $|U| = 2$.
+
+Now apply this to~(6a) on $U = \{u, v\} \subseteq L$ ($uv \in E(Y)$, where $\GraphPoly_{Y[U]} = \pm(x_u - x_v)$ has $1$-short row $(0, 1)$ at $u$ and $(1, 0)$ at $v$): $p_x \ge p_i$ for all $x \in N_Y(i) \setminus \{u, v\}$, and if $p_i \ge 2$ then any distinct $x, y \in N_Y(i) \setminus \{u, v\}$ satisfy $p_x + p_y \ge 4 > 11 - 9 \ge h - 9$, forcing $xy \in E(Y)$; thus $\{i\} \sqcup (N_Y(i) \setminus \{u, v\})$ is a clique of size $1 + (d_Y(i) - 1) = 11 - p_i$ inside the biplanar graph $D[V(Y)]$ (Lemma~\ref{lem:planar_heredity}), so $11 - p_i \le 8$ ($p_i \ge 3$) by Theorem~\ref{thm:no_biplanar_k9}. For~(6b), a connected $3$-vertex graph $Y[U]$ ($U = \{i, j, k\} \subseteq L$) is either $K_3$ (with Vandermonde row $(0, 1, 2) \ge (0, 1, 1)$) or $P_3$ (where $(x_i - x_j)(x_j - x_k)$ and $(x_i - x_j)(x_i - x_k)$ both have row $(0, 1, 1)$ at $(i, j, k)$), so the $|U| = 3$ case proves $N_Y(i) \setminus U$ is a clique with $p_x \ge p_i$ everywhere.
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Unit Sites Form a Matching and Isolates]\label{thm:unit_sites_matching}
+% Lean: EarthMoon.unit_sites_matching
+Let $(Y, p)$ be any least-order loaded failure inside a finite simple biplanar cap-$10$ failure $D$, and let $L = \{u \in V(Y) : b_u = 1\}$.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Two-vertex unit-edge contact-series identity.} In any finite simple graph $G = (V, E)$ failing at caps $a \in \N^V$, if $uv \in E$ satisfies $d_G(u) - a_u = d_G(v) - a_v = 1$, $R := V \setminus \{u, v\}$, $Q := \GraphPoly_{G[R]} \in R_{R, a|_R}$, $S := N_G(u) \setminus \{v\}$, $S' := N_G(v) \setminus \{u\}$, $F_u(t) := \prod_{x \in S} (1 - x_x t) \in R_{R, a|_R}[t]$, and $F_v(t) := \prod_{y \in S'} (1 - x_y t) \in R_{R, a|_R}[t]$, then
+\[
+(s - t) F_u(s) F_v(t) Q = \bigl(s F_u(s) - t F_v(t)\bigr) Q \quad \text{in } R_{R, a|_R}[s, t], \qquad
+F_u(t) Q = F_v(t) Q \quad \text{in } R_{R, a|_R}[t],
+\]
+and consequently $e_k(S) Q = e_k(S') Q$ in $R_{R, a|_R}$ for every integer $k \ge 1$.
+\item \emph{Matching and isolates.} Every vertex of $L$ has degree at most $1$ in $Y[L]$; hence $Y[L]$ is a disjoint union of matching edges and isolated vertices.
+\item \emph{Positive-load matching edges.} For every edge $uv$ of $Y[L]$ with $p_u \ge 1$ and $p_v \ge 1$, either $p_u = p_v = 1$, or $p_u = p_v = 3$ with $(N_Y(u) \setminus \{v\}) \cap (N_Y(v) \setminus \{u\}) = \emptyset$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Recall from Definition~\ref{def:loaded_failure}(2) that every $z \in L$ has $d_Y(z) = 11 - p_z$.
+\begin{enumerate}[label=(\arabic*)]
+\item Factor $\GraphPoly_G(x_R, x_u, x_v) = \pm Q(x_R) (x_u - x_v) \prod_{x \in S} (x_u - x_x) \prod_{y \in S'} (x_v - x_y)$ (Proposition~\ref{prop:capped_ring_semantics}(1)). Reversing $x_u, x_v$ about $d_G(u) = |S| + 1 = a_u + 1$ and $d_G(v) = |S'| + 1 = a_v + 1$ ($x_u \mapsto s^{-1}, x_v \mapsto t^{-1}$ multiplied by $s^{d_G(u)} t^{d_G(v)}$) yields $s^{d_G(u)} t^{d_G(v)} \GraphPoly_G(x_R, s^{-1}, t^{-1}) = \pm Q(x_R) (s - t) F_u(s) F_v(t)$ in $\Q[x_R][s, t]$. For $1 \le \beta \le d_G(u)$ and $1 \le \gamma \le d_G(v)$, we have $0 \le d_G(u) - \beta \le a_u$ and $0 \le d_G(v) - \gamma \le a_v$, so $\GraphPoly_G \in \CapIdeal_a$ and Proposition~\ref{prop:capped_ring_semantics}(2) force $\coeff{s^\beta t^\gamma}{\bigl((s - t) F_u(s) F_v(t) Q\bigr)} = 0$ in $R_{R, a|_R}$ for all $\beta, \gamma \ge 1$. Keeping only the $\beta = 0$ and $\gamma = 0$ boundary terms (using $F_u(0) = F_v(0) = 1$) gives $(s - t) F_u(s) F_v(t) Q = (s F_u(s) - t F_v(t)) Q$ in $R_{R, a|_R}[s, t] \subseteq R_{R, a|_R}[[s, t]]$. Multiplying by the formal-series inverse $F_u(s)^{-1} F_v(t)^{-1}$ yields $s Q (F_v(t)^{-1} - 1) = t Q (F_u(s)^{-1} - 1)$; comparing $\coeff{s^1 t^k}{(\cdot)}$ and $\coeff{s^k t^1}{(\cdot)}$ shows $Q F_u(t)^{-1} = Q(1 + \delta t) = Q F_v(t)^{-1}$ ($\delta := \coeff{s^1}{(Q F_u(s)^{-1})}$), and multiplying by $F_u(t) F_v(t)$ gives $F_v(t) Q = F_u(t) Q$, whose $(-1)^k \coeff{t^k}{(\cdot)}$ is $e_k(S') Q = e_k(S) Q$.
+
+\item Suppose for contradiction some $v \in L$ has two distinct neighbors $u, w \in L$, so $U := \{u, v, w\} \subseteq L$ is connected. By Theorem~\ref{thm:loaded_minimum_properties}(6b) at $v$, $S_0 := N_Y(v) \setminus \{u, w\}$ is a clique of size $d_Y(v) - 2 = 9 - p_v$, so $\{v\} \sqcup S_0$ is a $(10 - p_v)$-clique in $D$, forcing $10 - p_v \le 8$ ($p_v \ge 2$) by Theorem~\ref{thm:no_biplanar_k9}. Applying Theorem~\ref{thm:loaded_minimum_properties}(6a) at $v$ on $vu$ and $vw$ shows that $p_v \ge 3$, both $S_0 \sqcup \{w\}$ and $S_0 \sqcup \{u\}$ are cliques, and every vertex of $N_Y[v] := \{v\} \sqcup S_0 \sqcup \{u, w\}$ has load $\ge p_v$. Thus $N_Y[v]$ has size $n := 12 - p_v \in \{7, 8, 9\}$ (since $p_v \le 5$ by Theorem~\ref{thm:loaded_minimum_properties}(4)), $e_Y(N_Y[v]) \ge \binom{n}{2} - 1$, and $p(N_Y[v]) \ge n(12 - n)$, giving
+\[
+e_Y(N_Y[v]) + p(N_Y[v]) - 6n \ge \binom{n}{2} - 1 + n(6 - n) = \frac{n(11 - n)}{2} - 1.
+\]
+If $n = 7$, the excess is $\ge 13 > 11$, violating Definition~\ref{def:loaded_failure}(1b). If $n = 8$, the excess is $\ge 11$, whereas $|Y| \ge 9$ (Theorem~\ref{thm:loaded_minimum_properties}(3)) makes $X := V(Y) \setminus N_Y[v]$ nonempty ($\DelPot(X) \ge 5$ by Theorem~\ref{thm:loaded_minimum_properties}(4)), contradicting $h - \DelPot(X) \le 11 - 5 = 6$ (Theorem~\ref{thm:loaded_minimum_properties}(2)). Thus $n = 9$ ($p_v = 3$, $|S_0| = 6$, and $uw \notin E(Y)$ by Theorem~\ref{thm:no_biplanar_k9}, so $e_Y(N_Y[v]) = 35$). If $p_u \ge 4$, Theorem~\ref{thm:loaded_minimum_properties}(6a) on $uv$ at $u$ forces loads $\ge 4$ on $S_0 \subseteq N_Y(u) \setminus \{v\}$, giving $e_Y(N_Y[v]) + p(N_Y[v]) \ge 35 + 6(4) + 4 + 3 + 3 = 69 > 6(9) + 11 = 65$, impossible; hence $p_u = p_w = 3$. Since $d_Y(u) = 11 - 3 = 8$ and $u$ sees $\{v\} \sqcup S_0$ ($7$ vertices) while missing $w$, $u$ has a neighbor $z \in N_Y(u) \setminus N_Y[v]$; Theorem~\ref{thm:loaded_minimum_properties}(6a) on $uv$ at $u$ makes $S_0 \sqcup \{z\}$ a clique with $p_z \ge 3$, so $Z_{10} := N_Y[v] \sqcup \{z\}$ satisfies $e_Y(Z_{10}) + p(Z_{10}) \ge (35 + 7) + (27 + 3) = 72 > 6(10) + 11 = 71$, contradicting Definition~\ref{def:loaded_failure}(1b).
+
+\item Let $uv$ be an edge of $Y[L]$ with $p_u, p_v \ge 1$, put $S := N_Y(u) \setminus \{v\}$ ($|S| = 10 - p_u$), $S' := N_Y(v) \setminus \{u\}$ ($|S'| = 10 - p_v$), $R := V(Y) \setminus \{u, v\}$, and $Q := \GraphPoly_{Y[R]} \in R_{R, a|_R}$. By Theorem~\ref{thm:loaded_minimum_properties}(6a), neither $p_u$ nor $p_v$ can equal $2$, so if $p_u = p_v = 1$ fails then $\max(p_u, p_v) \ge 3$. First observe that $e_{|S|}(S) Q = \bigl(\prod_{x \in S} x_x\bigr) Q \neq 0$ in $R_{R, a|_R}$: by Proposition~\ref{prop:capped_ring_semantics}(3), this is equivalent to survival of $Y[R]$ at $p'_w := p_w + \mathbf{1}_{w \in S} \le 6$ ($w \in R$), which holds by least-order minimality of $(Y, p)$ since for any $Z \subseteq R$ with $|Z| \ge 3$, $X := V(Y) \setminus (Z \sqcup \{u\})$ contains $v$ ($\DelPot(X) \ge 5$) and Theorem~\ref{thm:loaded_minimum_properties}(2) gives $e_Y(Z) + p'(Z) - 6|Z| = h + 6 - p_u - \DelPot(X) \le 11 + 6 - 1 - 5 = 11$. Symmetrically $e_{|S'|}(S') Q \neq 0$. By~(1), $e_k(S) Q = e_k(S') Q$ for all $k \ge 1$, forcing $|S| = |S'|$ (else $k = \max(|S|, |S'|)$ equates a nonzero element to $0$) and hence $p_u = p_v =: p_0 \in \{3, 4, 5\}$, with both $S$ and $S'$ cliques of loads $\ge p_0$ (Theorem~\ref{thm:loaded_minimum_properties}(6a)).
+
+If $p_0 \in \{4, 5\}$ and there existed $x \in S \setminus S'$, then $\{x, v\}$ is independent; specializing $x_x = 0$ in $\bigl(\prod_{s \in S} x_s\bigr) Q = \bigl(\prod_{y \in S'} x_y\bigr) Q$ kills the left-hand side and by Proposition~\ref{prop:capped_ring_semantics}(3)--(4) forces $Y[R \setminus \{x\}]$ to fail at $p''_w := p_w + d_{\{x, v\}}(w) \le 7$, whereas for $|Z| \ge 3$ in $R \setminus \{x\}$, $X := V(Y) \setminus (Z \sqcup \{x, v\}) \ni u$ ($\DelPot(X) \ge 5$) and $p_x + p_v \ge 2 p_0 \ge 8$ give $e_Y(Z) + p''(Z) - 6|Z| = h + 12 - (p_x + p_v) - \DelPot(X) \le 11 + 12 - 8 - 5 = 10 \le 11$, contradicting least-order minimality. Thus $p_0 \in \{4, 5\}$ forces $S = S'$, making $\{u, v\} \sqcup S$ a clique of size $m := 12 - p_0 \in \{7, 8\}$ with loads $\ge 12 - m$ and excess $\binom{m}{2} + m(6 - m) = \frac{m(11 - m)}{2} \in \{14, 12\} > 11$, impossible. Hence $p_0 = 3$ ($|S| = |S'| = 7$). Put $j := |S \cap S'| \in \{0, \dots, 7\}$ and $C := \{u, v\} \cup S \cup S'$ ($|C| = 16 - j$). If $j = 7$, $C \cong K_9$, contradicting Theorem~\ref{thm:no_biplanar_k9}; if $1 \le j \le 6$, $e_Y(C) \ge 2\binom{8}{2} - \binom{j}{2} + 1 = 57 - \frac{j(j - 1)}{2}$ and $p(C) \ge 3(16 - j)$ give $e_Y(C) + p(C) - 6|C| \ge 9 + 3j - \frac{j(j - 1)}{2} \in \{12, 14, 15\} > 11$, violating Definition~\ref{def:loaded_failure}(1b). Therefore $j = 0$, i.e., $S \cap S' = \emptyset$.
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Short-Set Clique Boundary and Exclusion of Common Doubles at Unit Edges]\label{thm:short_clique_boundary}
+% Lean: EarthMoon.short_clique_boundary
+Let $(Y, p)$ be any least-order loaded failure inside a finite simple biplanar cap-$10$ failure $D$.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{General one-short subset boundary.} Let $U \subseteq V(Y)$ satisfy $|U| \ge 2$, let $i \in U$, and suppose $\GraphPoly_{Y[U]}$ admits a row $\theta \in \N^U$ with $\theta_i = b_i - 1$ and $\theta_j \ge b_j$ for all $j \in U \setminus \{i\}$. Put $S := N_Y(i) \setminus U$. Then:
+\begin{enumerate}[label=(\alph*)]
+\item every $x \in S$ satisfies $p_x \ge p_i$ (equivalently $a_x \le a_i$);
+\item if $|U| \ge 3$, then $S$ is a clique in $Y$;
+\item if $|U| = 2$, then every nonadjacent pair $x, y \in S$ ($x \neq y$, $xy \notin E(Y)$) satisfies $p_x + p_y \le h - 9$.
+\end{enumerate}
+\item \emph{No common double on a unit edge.} For every edge $uv$ of $Y[L]$ ($b_u = b_v = 1$), $N_Y(u) \cap N_Y(v) \cap W = \emptyset$ (no vertex $x \in N_Y(u) \cap N_Y(v)$ has $b_x = 2$), and if $p_u = 1$ then every $x \in N_Y(u) \setminus \{v\}$ satisfies $p_x \ge 1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+We use Definition~\ref{def:loaded_failure} and the preceding theorems.
+\begin{enumerate}[label=(\arabic*)]
+\item Put $R := V(Y) \setminus U$ and $Q := \GraphPoly_{Y[R]} \in R_{R, a|_R}$. By Theorem~\ref{thm:short_patch_annihilation_and_shifts}(1) applied to $H = Y$ and $W = U$:
+\begin{itemize}
+\item For any $x \in S$, $x_x^{a_i + 1} Q = 0$ in $R_{R, a|_R}$, while $Q|_{x_x = 0} \neq 0$ in $R_{R \setminus \{x\}, a|_{R \setminus \{x\}}}$ by Theorem~\ref{thm:loaded_minimum_properties}(5). If $a_x \ge a_i + 1$, Proposition~\ref{prop:capped_ring_semantics}(2) gives $\coeff{x_x^{a_i + 1}}{(x_x^{a_i + 1} Q)} = Q|_{x_x = 0} \neq 0$, a contradiction; hence $a_x \le a_i$, i.e., $p_x \ge p_i$.
+\item For any distinct nonadjacent $x, y \in S$, $h_{a_i}(x_x, x_y) Q = \bigl(\sum_{j = 0}^{a_i} x_x^j x_y^{a_i - j}\bigr) Q = 0$ in $R_{R, a|_R}$. By Theorem~\ref{thm:loaded_minimum_properties}(4), $a_x, a_y \ge 5$, so $a_x + a_y \ge 10 \ge a_i$ and $m := \min(a_i, a_x)$ satisfies $0 \le m \le a_x$ and $0 \le a_i - m \le a_y$. Extracting $\coeff{x_x^m x_y^{a_i - m}}{(h_{a_i}(x_x, x_y) Q)} = Q|_{x_x = x_y = 0}$ (Proposition~\ref{prop:capped_ring_semantics}(2)) yields $Q|_{x_x = x_y = 0} = 0$ in $R_{R \setminus \{x, y\}, a|_{R \setminus \{x, y\}}}$. If $|U| \ge 3$, this contradicts Theorem~\ref{thm:loaded_minimum_properties}(5a), proving $S$ is a clique; if $|U| = 2$, Theorem~\ref{thm:loaded_minimum_properties}(5b) forces $p_x + p_y \le h - 9$.
+\end{itemize}
+
+\item Let $uv$ be an edge of $Y[L]$. Applying~(1a) to $U = \{u, v\}$ with row $(0, 1)$ gives $p_x \ge p_u$ for all $x \in N_Y(u) \setminus \{v\}$, so $p_u = 1 \implies p_x \ge 1$. Suppose for contradiction some $x \in N_Y(u) \cap N_Y(v)$ has $b_x = 2$, and set $U := \{u, v, x\}$ ($|U| = 3$, $Y[U] \cong K_3$). In $\GraphPoly_{Y[U]} = \pm (x_u - x_v)(x_u - x_x)(x_v - x_x)$, the monomial $x_u^0 x_v^1 x_x^2$ has coefficient $\pm 1 \neq 0$ and exponents $(0, 1, 2) = (b_u - 1, b_v, b_x)$, so~(1b) at $i = u$ shows $N_Y(u) \setminus \{v, x\}$ is a clique of size $d_Y(u) - 2 = 9 - p_u$; adjoining $u$ gives a $(10 - p_u)$-clique in $D$, forcing $10 - p_u \le 8$ ($p_u \ge 2$) by Theorem~\ref{thm:no_biplanar_k9}. Symmetrically, row $(1, 0, 2)$ at $i = v$ forces $p_v \ge 2$. Since $p_u, p_v \ge 2 \ge 1$, Theorem~\ref{thm:unit_sites_matching}(3) requires $(N_Y(u) \setminus \{v\}) \cap (N_Y(v) \setminus \{u\}) = \emptyset$, contradicting $x \in (N_Y(u) \setminus \{v\}) \cap (N_Y(v) \setminus \{u\})$.
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Endpoint Load Bound on Every Unit Edge]\label{thm:unit_edge_loads_le_one}
+% Lean: EarthMoon.unit_edge_loads_le_one
+Let $(Y, p)$ be any least-order loaded failure inside a finite simple biplanar cap-$10$ failure $D$, with vertex partition $V(Y) = L \sqcup W \sqcup T$.
+\begin{enumerate}[label=(\arabic*)]
+\item On every edge $uv$ of $Y[L]$, one has $p_u \le 1$ and $p_v \le 1$, and $N_Y(u) \cap N_Y(v) \subseteq T$.
+\item Every mated unit $u \in L$ ($d_{Y[L]}(u) = 1$) satisfies $|N_Y(u) \cap (W \sqcup T)| \ge 9$, and every isolated unit $u \in L$ ($d_{Y[L]}(u) = 0$) satisfies $|N_Y(u) \cap (W \sqcup T)| \ge 6$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Recall $V(Y) = L \sqcup W \sqcup T$ and $d_Y(u) = 11 - p_u$ for $u \in L$ from Definition~\ref{def:loaded_failure}(2).
+\begin{enumerate}[label=(\arabic*)]
+\item Let $uv$ be an edge of $Y[L]$. By Theorem~\ref{thm:unit_sites_matching}(2) no vertex of $L$ is adjacent to both $u$ and $v$, and by Theorem~\ref{thm:short_clique_boundary}(2) no vertex of $W$ is adjacent to both $u$ and $v$, so $N_Y(u) \cap N_Y(v) \subseteq T$. Next, suppose by symmetry that $p_u \ge 2$ ($2 \le p_u \le 5$ by Theorem~\ref{thm:loaded_minimum_properties}(4)). By Theorem~\ref{thm:loaded_minimum_properties}(6a), $N_Y(u) \setminus \{v\}$ is a clique of size $10 - p_u$ with all loads $\ge p_u$ (and $p_u \ge 3$). Put $S_0 := \{u\} \sqcup (N_Y(u) \setminus \{v\})$, a clique of size $n := 11 - p_u \in \{6, 7, 8\}$ missing $v$, and put $X := V(Y) \setminus S_0$ ($\emptyset \neq X \subsetneq V(Y)$). Because every vertex of $S_0$ has load $\ge 11 - n$, Theorem~\ref{thm:loaded_minimum_properties}(2) gives
+\[
+h - \DelPot(X) = e_Y(S_0) + p(S_0) - 6n \ge \binom{n}{2} + n(11 - n) - 6n = \frac{n(9 - n)}{2} \ge 0.
+\]
+Thus $\DelPot(X) \le h \le 11$, which by Theorem~\ref{thm:loaded_minimum_properties}(4) ($\DelPot(X) > \min(4|X|, 11)$) forces $|X| \le 2$. Consequently $|Y| = n + |X| \le 8 + 2 = 10$ and $d_Y(v) \le |Y| - 1 \le n + 1 = 12 - p_u$, so $p_v = 11 - d_Y(v) \ge p_u - 1 \ge 2 \ge 1$. Applying Theorem~\ref{thm:unit_sites_matching}(3) to $p_u, p_v \ge 1$ with $p_u \ge 3$ forces $p_u = p_v = 3$ and disjoint $7$-element sets $N_Y(u) \setminus \{v\}$ and $N_Y(v) \setminus \{u\}$, requiring $|Y| \ge 2 + 7 + 7 = 16 > 10$, a contradiction. Therefore $p_u \le 1$ and $p_v \le 1$.
+
+\item By Theorem~\ref{thm:unit_sites_matching}(2), every $u \in L$ has $d_{Y[L]}(u) \in \{0, 1\}$. If $d_{Y[L]}(u) = 1$, then $p_u \le 1$ by~(1), so $|N_Y(u) \cap (W \sqcup T)| = (11 - p_u) - 1 \ge 9$; if $d_{Y[L]}(u) = 0$, then $p_u \le 5$ by Theorem~\ref{thm:loaded_minimum_properties}(4), so $|N_Y(u) \cap (W \sqcup T)| = 11 - p_u \ge 6$.
+\end{enumerate}
+\end{proof}
+
+\subsection{Master Reduction Lemmas}
+
+\begin{lemma}[Master Lemma M1: Charged Restrictions, Cascade Release, and the $(5, 9, 12)$ Potential Floor]\label{lem:master_m1}
+% Lean: EarthMoon.master_charged_restriction_floor
+Let $(Y, p)$ be a least-order loaded failure inside a finite simple biplanar cap-$10$ failure $D$, and let $F = Y[V(F)] \subseteq Y$ be an induced subgraph carrying integral charges $Q : V(F) \to \N$ with $0 \le Q_v \le d_D(v) - d_F(v)$ for all $v \in V(F)$, residual caps $a^Q_v = 10 - Q_v$, demands $c_v = d_F(v) + Q_v - 10$, potential $\PiPot_F(A) = 4|A| + c(A) - e_F(A)$ ($A \subseteq V(F)$), and global excess $H = \PiPot_F(F) = e(F) + Q(F) - 6|F|$ (with $(F, Q, \PiPot_F, H) = (Y, p, \DelPot, h)$ when $F = Y$ and $Q = p$).
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Mark-deletion excess formula and survival test.} For every $A \subseteq V(F)$, $\PiPot_F(A) = e_F(A) + e_F(A, V(F) \setminus A) + Q(A) - 6|A|$. For any disjoint subsets $S, M \subseteq V(F)$, any exemption vector $k \in \N^S$, and $Q'_v := Q_v + d_M(v) - k_v$ ($v \in S$), every subset $Z \subseteq S$ satisfies
+\begin{equation}\label{eq:s2_m1_excess}
+e_F(Z) + Q'(Z) - 6|Z| = H + 6|M| - Q(M) - e_F(M) - \PiPot_F\bigl(V(F) \setminus (Z \cup M)\bigr) - k(Z)
+\end{equation}
+(in particular, $e_F(Z) + Q(Z) - 6|Z| = H - \PiPot_F(V(F) \setminus Z)$ when $M = \emptyset$ and $k = 0$). Whenever $S \subsetneq V(Y)$ is proper in $Y$ with $0 \le Q'_v \le d_D(v) - d_{F[S]}(v)$ on $S$, $Q'(Z) \le 10$ on $|Z| = 1$, $e_F(Z) + Q'(Z) \le 20$ on $|Z| = 2$ (both automatic if $Q' \le 9$), and the right-hand side of~\eqref{eq:s2_m1_excess} is $\le 11$ for all $Z \subseteq S$ with $|Z| \ge 3$, $F[S]$ survives at caps $10 - Q'$.
+\item \emph{Full-degree cascade release and proper-survival nonpayment.}
+\begin{enumerate}[label=(\alph*)]
+\item In any finite loopless multigraph $G = (V_G, E_G)$ failing at integer caps $a \in \Z^{V_G}$, deleting an ordered sequence $R_0 = (u_1, \dots, u_s)$ of vertices satisfying $d_G(u_\ell) - a_{u_\ell} - \sum_{1 \le j < \ell} \mu_G(u_\ell, u_j) \le 0$ for each $1 \le \ell \le s$ leaves $G[V_G \setminus R_0]$ failing at the unchanged inherited caps $a|_{V_G \setminus R_0}$. In particular, any connected subset $U_0 \subseteq V_G$ of vertices with $d_G(u) - a_u \le 1$ containing at least one root $u_1 \in U_0$ with $d_G(u_1) - a_{u_1} \le 0$ releases completely with zero cap reductions on $V_G \setminus U_0$.
+\item If $Q \le 10$, $F$ fails at caps $10 - Q$, and every proper induced subgraph of $F$ survives at inherited caps, then $c_v \ge 1$ on $V(F)$ and no nonempty $U \subseteq V(F)$ pays $c$. Conversely, if $V(F) \neq \emptyset$, $Q \le 10$, and no nonempty $U \subseteq V(F)$ pays $c$, then $F$ fails at caps $10 - Q$.
+\end{enumerate}
+\item \emph{Potential floor $(5, 9, 12)$ and minimal tight restrictions.} Assume $F \subsetneq Y$ is a proper induced subgraph of $Y$ ($V(F) \subsetneq V(Y)$) with $0 \le Q_v \le d_D(v) - d_F(v)$, $c_v \ge 1$ for all $v \in V(F)$, and no nonempty subset of $V(F)$ paying $c$. Then:
+\begin{enumerate}[label=(\alph*)]
+\item $\PiPot_F(A) \ge 5$ for $|A| = 1$, $\PiPot_F(A) \ge 9$ for $|A| = 2$, and $\PiPot_F(A) \ge 12$ for all $A \subseteq V(F)$ with $|A| \ge 3$; moreover, every $n$-element $A \subseteq V(F)$ satisfies $\PiPot_F(A) \ge \frac{n(11 - n)}{2}$, with equality for $1 \le n \le 8$ if and only if $F[A]$ is a clique of $c$-units.
+\item If $|F| \ge 4$, every $i \in V(F)$ satisfies $Q_i = H + 6 - \PiPot_F(V(F) \setminus \{i\}) \le H - 6$.
+\item If $|F| \ge 4$, $H \le H_0 \le 16$ ($H_0 \in \Z_{\ge 12}$), and $U \subseteq V(F)$ satisfies either $H_0 \le 13$ or ($|U| \ge 3$ and $\PiPot_F(U) > H_0$), then choosing a least-order subset $X \subseteq V(F)$ with $U \subseteq X$, $|X| \ge 4$, and $h' := \PiPot_F(X) \le H_0$, and equipping $F[X]$ with $q_v := Q_v + d_{V(F) \setminus X}(v)$ ($v \in X$) preserves residual demands $c|_X \ge 1$, $0 \le q_v \le d_D(v) - d_{F[X]}(v)$, nonpayment, and cap failure at $10 - q$, with $q_v \le h' - 6$ for all $v \in X$ and $q_i \le 5$ for all $i \in X \setminus U$.
+\end{enumerate}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We use Definition~\ref{def:loaded_failure}, Proposition~\ref{prop:capped_ring_semantics}, Lemma~\ref{lem:reciprocal_reversal}, and Theorem~\ref{thm:loaded_minimum_properties}.
+\begin{enumerate}[label=(\arabic*)]
+\item Summing $c_v = d_F(v) + Q_v - 10$ over $A \subseteq V(F)$ gives $\PiPot_F(A) = e_F(A) + e_F(A, V(F) \setminus A) + Q(A) - 6|A|$. For disjoint $Z, M \subseteq V(F)$, put $R_c := V(F) \setminus (Z \cup M)$ so $V(F) = Z \sqcup M \sqcup R_c$. Expanding $H = e_F(V(F)) + Q(V(F)) - 6|V(F)|$ and subtracting $\PiPot_F(R_c) = e_F(R_c) + e_F(Z, R_c) + e_F(M, R_c) + Q(R_c) - 6|R_c|$ cancels all terms involving $R_c$, leaving $H - \PiPot_F(R_c) = e_F(Z) + e_F(M) + e_F(Z, M) + Q(Z) + Q(M) - 6|Z| - 6|M|$. Substituting $Q'(Z) = Q(Z) + e_F(Z, M) - k(Z)$ rearranges to~\eqref{eq:s2_m1_excess}. When $S \subsetneq V(Y)$ satisfies the stated ceilings and subset bounds, $F[S] = Y[S]$ is empty (surviving trivially) or satisfies Conditions~(1a)--(1b) of Definition~\ref{def:loaded_failure} with $1 \le |S| < |Y|$, so $Y[S]$ survives at $10 - Q'$ by least-order minimality of $(Y, p)$ (Theorem~\ref{thm:loaded_minimum_properties}(1)).
+
+\item For~(2a), consider a single step $u_1 \in V_G$ with $d_G(u_1) \le a_{u_1}$ (so $a_{u_1} \ge 0$). If $a_w < 0$ for some $w \in V_G \setminus \{u_1\}$, $G[V_G \setminus \{u_1\}]$ fails automatically at $a|_{V_G \setminus \{u_1\}}$. Otherwise $a \in \N^{V_G}$; if $G[V_G \setminus \{u_1\}]$ survived via $\alpha \in \mathcal{B}_{a|_{V_G \setminus \{u_1\}}}$ with $\coeff{x^\alpha}{\GraphPoly_{G[V_G \setminus \{u_1\}]}} \neq 0$, then in $\GraphPoly_G = \pm \GraphPoly_{G[V_G \setminus \{u_1\}]} \prod_{w \neq u_1} (x_{u_1} - x_w)^{\mu_G(u_1, w)}$ the monic top power $x_{u_1}^{d_G(u_1)}$ would give $\coeff{x_{u_1}^{d_G(u_1)} x^\alpha}{\GraphPoly_G} = \pm \coeff{x^\alpha}{\GraphPoly_{G[V_G \setminus \{u_1\}]}} \neq 0$ with $d_G(u_1) \le a_{u_1}$, contradicting $\GraphPoly_G \in \CapIdeal_a$ (Proposition~\ref{prop:capped_ring_semantics}(2)). Induction on $\ell = 1, \dots, s$ proves the cascade claim, and ordering a connected set $U_0$ by breadth-first search from $u_1$ gives $\sum_{j < \ell} \mu_G(u_\ell, u_j) \ge 1$ for every $\ell \ge 2$, ensuring $d_G(u_\ell) - a_{u_\ell} - \sum_{j < \ell} \mu_G(u_\ell, u_j) \le 1 - 1 = 0$. Clause~(2b) is Lemma~\ref{lem:reciprocal_reversal}(3) applied to $G = F$ at caps $a = 10 - Q$.
+
+\item For~(3a), $c_v \ge 1$ and $e_F(A) \le \binom{|A|}{2}$ immediately give $\PiPot_F(A) \ge 5|A| - \binom{|A|}{2} = \frac{|A|(11 - |A|)}{2}$ (equality iff $c|_A \equiv 1$ and $e_F(A) = \binom{|A|}{2}$, proving $|A| = 1 \implies \ge 5$, $|A| = 2 \implies \ge 9$, and the $1 \le n \le 8$ equality characterization). Suppose some $A \subseteq V(F)$ with $|A| \ge 3$ has $\PiPot_F(A) \le 11$, and choose an inclusion-minimal such $A$. Set $Q_A(v) := Q_v + d_{V(F) \setminus A}(v)$ on $A$; then $0 \le Q_A(v) \le d_D(v) - d_{F[A]}(v)$, residual demands on $F[A]$ remain $c|_A$, and by~(1) every nonempty $Z \subseteq A$ satisfies $e_F(Z) + Q_A(Z) - 6|Z| = \PiPot_F(A) - \PiPot_F(A \setminus Z)$, which is $\le 11 = K(|Z|)$ for $Z = A$, $\le 11 - 5 = 6 \le K(|Z|)$ for $|A \setminus Z| = 1$ ($|Z| \ge 2$), $\le 11 - 9 = 2 \le K(|Z|)$ for $|A \setminus Z| = 2$ ($|Z| \ge 1$), and $\le 11 - 12 = -1 < K(|Z|)$ for $|A \setminus Z| \ge 3$ (by minimality of $A$). In particular $Q_A(v) \le 10$ (from $|Z| = 1$). Because $1 \le |A| \le |F| < |Y|$, $(Y[A], Q_A)$ survives at $10 - Q_A$ by least-order minimality of $(Y, p)$; reversing a surviving row via Lemma~\ref{lem:reciprocal_reversal}(1) produces a $c$-payment on $A$, contradiction. Thus $\PiPot_F(A) \ge 12$ for all $|A| \ge 3$.
+
+ Clause~(3b) follows from~(1) at $Z = \{i\}$ since $|V(F) \setminus \{i\}| \ge 3$ implies $\PiPot_F(V(F) \setminus \{i\}) \ge 12$. For~(3c), $X = V(F)$ witnesses existence of a least-order $X \supseteq U$ with $|X| \ge 4$ and $h' = \PiPot_F(X) \le H_0$. On $(F[X], q)$, residual demands equal $c|_X \ge 1$, $0 \le q_v \le d_D(v) - d_{F[X]}(v)$, no nonempty subset pays $c|_X$, $q_v \le h' - 6 \le 10$ by~(3b), and $F[X]$ fails at $10 - q$ by~(2b). Fix $i \in X \setminus U$: if $H_0 \le 13$, then~(3a) ($\min_{4 \le n \le 7} \frac{n(11 - n)}{2} = 14 > 13$) forces $|X| \ge 8$, so $|X \setminus \{i\}| \ge 7 \ge 4$ and minimality of $X$ gives $\PiPot_F(X \setminus \{i\}) \ge H_0 + 1$; if instead $|U| \ge 3$ and $\PiPot_F(U) > H_0$, then either $|X| \ge 5$ (so $|X \setminus \{i\}| \ge 4$ and $\PiPot_F(X \setminus \{i\}) \ge H_0 + 1$ by minimality) or $|X| = 4$ (so $X \setminus \{i\} = U$ and $\PiPot_F(X \setminus \{i\}) = \PiPot_F(U) \ge H_0 + 1$). In both cases $q_i = h' + 6 - \PiPot_F(X \setminus \{i\}) \le h' + 6 - (H_0 + 1) \le 5$.
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[Master Lemma M2: Shortfall Tableau Tests, Clique-Exempted Deletions, and Universal Corollaries]\label{lem:master_m2}
+% Lean: EarthMoon.master_short_token_and_clique_release
+Let $(Y, p)$ be a least-order loaded failure inside a finite simple biplanar cap-$10$ failure $D$.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Single-site rectangular determinant test.} Let $G = (V_G, E_G)$ be any finite simple graph failing at caps $a \in \N^{V_G}$ with demands $c_v := d_G(v) - a_v$, and suppose $U \subseteq V_G$ admits a row $\theta \in \N^U$ of $\GraphPoly_{G[U]}$ that is $k$-short solely at $i \in U$ ($\theta_i = c_i - k$, $k \ge 1$, $\theta_u \ge c_u$ on $U \setminus \{i\}$). For any $B \subseteq N_G(i) \setminus U$ of size $m := |B|$, put $d := a_i + k + 1 - m \ge 1$, $R' := V_G \setminus U$, $Q_{\mathrm{ext}} := \GraphPoly_{G[R']}$, and $D_B := \det\bigl(h_{d + u - v}(x_B)\bigr)_{0 \le u, v < k} \in \Q[x_B]$ ($h_0 = 1$, $h_s = 0$ for $s < 0$). Then $D_B Q_{\mathrm{ext}} = 0$ in $R_{R', a|_{R'}}$, $D_B$ expands with positive integer coefficients over $k \times d$ semistandard tableaux on $B$, and whenever $Q_{\mathrm{ext}}|_{x_B = 0} \neq 0$ in $R_{R' \setminus B, a|_{R' \setminus B}}$ (in particular in $(Y, p)$ whenever $|U| \ge 3$ and $B$ is independent of size $m \le 4$ with $p(B) \ge h + 6m - 23$), one has $\sum_{j \in B} \min(a_j, d) < k d$.
+
+\item \emph{Overlapping simultaneous shortfall test and $1$-short token specialization.}
+\begin{enumerate}[label=(\alph*)]
+\item For any row $\theta \in \N^U$ of $\GraphPoly_{G[U]}$ on $U \subseteq V_G$ in a failed $(G, a)$, put $D_0 := \{i \in U : k_i := c_i - \theta_i > 0\}$, choose arbitrary (possibly overlapping) subsets $B_i \subseteq N_G(i) \setminus U$ ($i \in D_0$), and set $d_i := a_i + k_i + 1 - |B_i| \ge 1$ and $R_i := \det\bigl(h_{d_i + u - v}(x_{B_i})\bigr)_{0 \le u, v < k_i}$. Then $\GraphPoly_{G[V_G \setminus U]} \prod_{i \in D_0} R_i = 0$ in $R_{V_G \setminus U, a|_{V_G \setminus U}}$. If $B_{\mathrm{all}} := \bigcup_{i \in D_0} B_i$ satisfies $\GraphPoly_{G[V_G \setminus U]}|_{x_{B_{\mathrm{all}}} = 0} \neq 0$, no simultaneous placement of $k_i d_i$ tokens per $i \in D_0$ onto $B_i$ exists using $\le d_i$ tokens from $i$ per vertex and total load $\le a_j$ at each $j \in B_{\mathrm{all}}$. In $(Y, p)$ with $|U| \ge 3$ and $D_0 = \{i, j\}$ ($i \neq j$, $k_i = k_j = 1$), every nonadjacent common exterior pair $\{x, y\} \subseteq (N_Y(i) \cap N_Y(j)) \setminus U$ satisfies $p_x + p_y > p_i + p_j$.
+\item Let $(F, Q, c)$ be an induced restriction of $(Y, p)$ failing at caps $10 - Q$ with $0 \le Q_v \le 7$ and $Q_v \le d_D(v) - d_F(v)$. Let $T_0 \subseteq V(F)$ admit a row of $\GraphPoly_{F[T_0]}$ that is $1$-short solely at $v \in T_0$ (in particular: every connected $c$-unit subgraph $T_0$ rooted at $v \in T_0$ admits such a row, and every triangle $T_0 = \{v, u, w\}$ with $c_v = c_u = 1 \le c_w \le 2$ admits Vandermonde row $(0, 1, 2)$). For $I \subseteq N_F(v) \setminus T_0$ either a singleton $\{z\}$ or a nonadjacent pair $\{z_1, z_2\}$, if $H + 6|I| - Q(I) - \PiPot_F(A) \le 11$ for all $T_0 \subseteq A \subseteq V(F) \setminus I$, then
+\[
+Q_z \ge Q_v \quad (I = \{z\}), \qquad Q_{z_1} + Q_{z_2} \ge 11 + Q_v \quad (I = \{z_1, z_2\} \text{ nonadjacent}).
+\]
+\end{enumerate}
+
+\item \emph{Clique-exempted and mutually backed deletions with cascade release.}
+\begin{enumerate}[label=(\alph*)]
+\item In any finite simple graph $F$ failing at integer caps $a$, deleting a vertex $v \in V(F)$ with $a_v \ge 0$ while subtracting $1$ from the cap of every neighbor in $N_F(v) \setminus S$ and exempting a chosen clique $S \subseteq N_F(v)$ satisfying $a_i < a_v$ for all $i \in S$ leaves $F \setminus \{v\}$ failing (and iterates sequentially using updated caps). In $(Y, p)$, for an ordered deletion sequence $M$ ($|M| \le 4$, nonnegative current caps, $6|M| - e_Y(M) - p(M) \le 23 - h$) with $k_i$ counting exemptions received by $i \in V(Y) \setminus M$, every $X \subseteq V(Y) \setminus M$ with $|X| \ge 3$ admits no $(b - k)$-payment and satisfies $\DelPot(X) \ge 12 + \sum_{i \in X} \min(k_i, b_i)$; in particular, every clique $S \subseteq N_Y(v)$ of strictly higher-load neighbors of $v \in V(Y)$ satisfies $|S| \le h - 6 - p_v$.
+\item In a failed charged restriction $(F, Q, c)$, deleting either an ordered clique-exempted sequence $M$ as in~(3a) or an independent equal-cap pair $M = \{m_1, m_2\}$ ($a_{m_1} = a_{m_2} = a_0$) exempting disjoint cliques $K_1 \subseteq N_F(m_1) \cap N_F(m_2)$ and $K_2 \subseteq N_F(m_2) \cap N_F(m_1)$ (with $a_v \le a_0$ off $M$), followed by full-degree release of a cascade $R_0 \subseteq V(F) \setminus M$ (Lemma~\ref{lem:master_m1}(2a)), preserves cap failure on $S = V(F) \setminus (M \cup R_0)$ at charges $Q' = Q|_S + d_M - k|_S$ ($k$ summing exemptions), governed by~\eqref{eq:s2_m1_excess}.
+\end{enumerate}
+
+\item \emph{(Corollary M2.C1) Lower-neighbor deletion and load separation.} If $x \in L$ is an isolated unit in $(Y, p)$ ($N_Y(x) \cap L = \emptyset$) and $y \in N_Y(x)$ satisfies $p_y < p_x$, then $h = 11$, $p_y = 0$, $R := Y \setminus \{x, y\}$ at $q := p|_{V(R)} + d_{\{y\}} \le 6$ fails caps $10 - q$ with $H = \PiPot_R(R) = 12$, every proper induced subgraph of $R$ survives, $c = b|_{V(R)} - d_{\{x\}} \ge 1$ is nonpaying, and $y$ is nonadjacent to every neighbor $w \in N_Y(x)$ having $p_w > 0$.
+
+\item \emph{(Corollary M2.C2) Unit-edge charge bound at $H = 12$.} In any proper induced restriction $(F, Q, c)$ of $(Y, p)$ ($F \subsetneq Y$, $|F| \ge 4$, $0 \le Q \le d_D - d_F$, $c \ge 1$ nonpaying) with $H = \PiPot_F(F) = 12$ that is not an $8$-clique of $c$-units, every $c$-unit edge $uv \in E(F)$ ($c_u = c_v = 1$) satisfies $Q_u \le 1$ and $Q_v \le 1$.
+
+\item \emph{(Corollary M2.C3) Tight triangle test at $H = 12$.} In any proper induced restriction $(F, Q, c)$ of $(Y, p)$ ($F \subsetneq Y$, $|F| \ge 4$, $0 \le Q \le d_D - d_F$, $c \ge 1$ nonpaying) with $H = \PiPot_F(F) = 12$, if a $c$-unit triangle $T_0 \subseteq V(F)$ contains a vertex $y \in T_0$ with $Q_y \ge 2$, then $F$ is an $8$-clique of $c$-units with uniform charge $Q \equiv 4$.
+
+\item \emph{(Corollary M2.C4) Charged edge estimate at $H \le 14$.} In any proper induced restriction $(F, Q, c)$ of $(Y, p)$ ($F \subsetneq Y$, $0 \le Q \le 7$, $Q \le d_D - d_F$, $c \ge 1$ nonpaying) with $H = \PiPot_F(F) \le 14$ and any $c$-unit edge $jk \in E(F)$:
+\begin{enumerate}[label=(\roman*)]
+\item if $|V(F) \setminus N_F[j]| \ge 2$, then $Q_j \le 2$;
+\item if $V(F) \setminus (N_F[j] \cup N_F[k]) \neq \emptyset$, then $\min(Q_j, Q_k) \le 2$.
+\end{enumerate}
+
+\item \emph{(Corollary M2.C5) Three-mark $\DelPot(A) \le 17$ squeeze.} In $(Y, p)$, let $x \in L$, let $M \subseteq V(Y)$ be a $3$-element mark set containing a nonadjacent pair $\{r, a\} \subseteq N_Y(x)$, and let $U \subseteq V(Y) \setminus M$ satisfy $x \in U$ and $|U| \ge 4$. If $S := V(Y) \setminus (M \cup U)$ fails at caps $10 - p'$ for integral charges $p'_v = p_v + d_M(v) - \varepsilon_v$ ($\varepsilon \in \N^S$, $0 \le p'_v \le 8$, $p'_v \le d_D(v) - d_{Y[S]}(v)$), then there exists $Z \subseteq S$ ($|Z| \ge 3$) such that $A := V(Y) \setminus (Z \cup M) \supseteq U$ satisfies $\DelPot(A) = 17$, $N_Y(x) \cap L \cap A = \emptyset$, $F := Y[A \setminus \{x\}]$ ($|F| \ge 3$) with $Q := p|_{V(F)} + d_{V(Y) \setminus A}$ has nonpaying demands $c = b|_{V(F)} - d_{\{x\}} \ge 1$ and $\PiPot_F(F) = 12$, $h = 11$, and $p(M) = e_Y(M) = \varepsilon(Z) = 0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We prove all eight items using Definition~\ref{def:loaded_failure} and the established results.
+\begin{enumerate}[label=(\arabic*)]
+\item Put $S_i := N_G(i) \setminus U$; since $\theta_i \le d_{G[U]}(i)$, $m \le |S_i| = d_G(i) - d_{G[U]}(i) \le a_i + c_i - \theta_i = a_i + k$, so $d = a_i + k + 1 - m \ge 1$. Reversing $U$-variables about $d_G|_U$ via Lemma~\ref{lem:reciprocal_reversal}(1) converts $\GraphPoly_G$ up to sign into $Q_{\mathrm{ext}} \GraphPoly_{G[U]}(z_U) \prod_{u \in U} \prod_{j \in N_G(u) \setminus U} (1 - x_j z_u)$, whose coefficients at $z_U^{\tilde{\theta}}$ vanish modulo $\CapIdeal_{a|_{R'}}$ whenever $\tilde{\theta} \ge c|_U$ (Definition~\ref{def:capped_ring}, Proposition~\ref{prop:capped_ring_semantics}(2)). Extracting $\theta|_{U \setminus \{i\}}$ (writing $t := z_i$) and dividing by the nonzero scalar $\coeff{z_U^\theta}{\GraphPoly_{G[U]}}$ leaves $Q_{\mathrm{ext}} t^{\theta_i} A(t) \prod_{j \in S_i} (1 - x_j t)$ (by homogeneity $|\theta| = e_G(U)$, no powers below $t^{\theta_i}$ occur, $A(0) = 1$, and $\deg A \le d_{G[U]}(i) - \theta_i = a_i + k - |S_i|$), whose powers $t^{\ge c_i}$ vanish in $R_{R', a|_{R'}}$. Canceling $t^{\theta_i}$ ($c_i - \theta_i = k$) yields $Q_{\mathrm{ext}} A(t) \prod_{j \in S_i} (1 - x_j t) = Q_{\mathrm{ext}} \sum_{v = 0}^{k - 1} q_v t^v$ ($q_0 = 1$) in $R_{R', a|_{R'}}[t]$. Multiplying in $R_{R', a|_{R'}}[[t]]$ by $\prod_{j \in B} (1 - x_j t)^{-1} = \sum_{s \ge 0} h_s(x_B) t^s$ leaves degree $\le (a_i + k - |S_i|) + (|S_i| - m) = d - 1$ on the left; extracting $\coeff{t^{d + u}}{(\cdot)}$ ($0 \le u < k$) gives $\sum_{v = 0}^{k - 1} h_{d + u - v}(x_B) (Q_{\mathrm{ext}} q_v) = 0$, and left-multiplying by $\operatorname{adj}(h_{d + u - v}(x_B))$ yields $D_B Q_{\mathrm{ext}} = D_B Q_{\mathrm{ext}} q_0 = 0$ in $R_{R', a|_{R'}}$.
+
+For $m = 0$, $d - v \ge a_i + 2 > 0$ gives $D_\emptyset = 0$ and $0 < k d$ directly. For $m \ge 1$ ($B = \{b_1, \dots, b_m\}$), $h_{d + u - v}(x_B)$ is the weight sum of right/up unit lattice paths on $\Z \times \{1, \dots, m\}$ from $P_u = (-u, 1)$ to $Q_v = (d - v, m)$ weighting horizontal steps at height $j$ by $x_{b_j}$ and vertical steps by $1$. In $\det(h_{d + u - v}(x_B))$, swapping tails of the two smallest-indexed paths sharing the lexicographically first intersection vertex cancels all intersecting path tuples in pairs of opposite permutation signs. Planar vertex-disjoint tuples must pair $P_u \to Q_u$ ($\sigma = \mathrm{id}$, sign $+1$): writing $T_{u, 1} \le \dots \le T_{u, d}$ for the step heights of path $u$ and $r_u(j) := |\{c : T_{u, c} \le j\}|$, disjointness $-(u + 1) + r_{u + 1}(j) < -u + r_u(j - 1)$ for all $j$ is equivalent to $r_{u + 1}(j) \le r_u(j - 1)$, i.e., strict column increase $T_{u, c} < T_{u + 1, c}$ for all $0 \le u < k - 1$ and $1 \le c \le d$. If $\sum_{j = 1}^m \min(a_{b_j}, d) \ge k d$, choosing $0 \le \mu_j \le \min(a_{b_j}, d)$ with $\sum_j \mu_j = k d$ and filling $T_{u, c}$ row-by-row with the sorted word $1^{\mu_1} \cdots m^{\mu_m}$ avoids column repeats (since $\mu_j \le d$), producing $\mu \in \mathcal{B}_{a|_B}$ of degree $k d$ with $\coeff{x_B^\mu}{D_B} \ge 1$. Extracting $\coeff{x_B^\mu}{(D_B Q_{\mathrm{ext}})} = (\coeff{x_B^\mu}{D_B})(Q_{\mathrm{ext}}|_{x_B = 0})$ then contradicts $D_B Q_{\mathrm{ext}} = 0$ when $Q_{\mathrm{ext}}|_{x_B = 0} \neq 0$. In $(Y, p)$ with $|U| \ge 3$, $B$ independent of size $m \le 4$, and $p(B) \ge h + 6m - 23$ (automatic for $m \le 2$ as $h \le 11$, Theorem~\ref{thm:loaded_minimum_properties}(3)), Lemma~\ref{lem:master_m1}(1) with $M = B, k = 0$ gives $p + d_B \le 9$ and excess $h + 6m - p(B) - \DelPot(V(Y) \setminus (Z \cup B)) \le 23 - 12 = 11$ (Theorem~\ref{thm:loaded_minimum_properties}(4)), so $Q_{\mathrm{ext}}|_{x_B = 0} \neq 0$ by Proposition~\ref{prop:capped_ring_semantics}(4).
+
+\item For~(2a), reversing $U$ about $d_G|_U$ and extracting $\theta|_{U \setminus D_0}$ leaves $Q_{\mathrm{ext}} A(t_{D_0}) \prod_{i \in D_0} F_i(t_i)$ ($F_i(t_i) := \prod_{j \in N_G(i) \setminus U} (1 - x_j t_i)$), where homogeneity $|\theta| = e_G(U)$ ensures every monomial $t_{D_0}^s$ of $A$ satisfies $\sum_{i \in D_0} s_i \ge \sum_{i \in D_0} \theta_i$, $0 \le s_i \le d_{G[U]}(i)$, and $\coeff{t_{D_0}^{\theta|_{D_0}}}{A} = \coeff{t_U^\theta}{\GraphPoly_{G[U]}} \neq 0$. For each $i \in D_0$, define $T_{i, u}(H) := \coeff{t_i^{\theta_i + d_i + u}}{(H(t_i) \prod_{j \in B_i} (1 - x_j t_i)^{-1})}$ ($0 \le u < k_i$), put $M_i := (h_{d_i + u - v}(x_{B_i}))_{0 \le u, v < k_i}$, and define $L_i(H) := \sum_{u = 0}^{k_i - 1} (\operatorname{adj} M_i)_{0, u} T_{i, u}(H_{\ge c_i})$ on the truncation $H_{\ge c_i}(t_i)$ to powers $\ge c_i$. For $\theta_i \le s \le d_{G[U]}(i)$, $H = t_i^s F_i(t_i)$ has no terms below $t_i^{\theta_i}$ and $(t_i^s F_i(t_i)) \prod_{j \in B_i} (1 - x_j t_i)^{-1}$ has degree $\le d_{G[U]}(i) + |N_G(i) \setminus U| - |B_i| = \theta_i + d_i - 1$, so $T_{i, u}(H) = 0$ and $L_i(t_i^s F_i(t_i)) = -\mathbf{1}_{s = \theta_i} R_i$. Applying $\bigotimes_{i \in D_0} L_i$ reads only powers $\ge c|_U$ (giving $0$ in $R_{V_G \setminus U, a|_{V_G \setminus U}}$) while every $s \neq \theta|_{D_0}$ in $A$ has $s_{i_0} > \theta_{i_0}$ at some $i_0 \in D_0$ and is killed by $L_{i_0}$, leaving $Q_{\mathrm{ext}} \prod_{i \in D_0} R_i = 0$. Tableau positivity from~(1) at degree $\sum_{i \in D_0} k_i d_i$ forbids simultaneous token placement when $Q_{\mathrm{ext}}|_{x_{B_{\mathrm{all}}} = 0} \neq 0$; for $D_0 = \{i, j\}$ ($k_i = k_j = 1$) and nonadjacent $B_i = B_j = \{x, y\}$ in $(Y, p)$ ($|U| \ge 3$), Theorem~\ref{thm:loaded_minimum_properties}(5a) gives survival and nonplacement means $a_x + a_y < a_i + a_j$, i.e., $p_x + p_y > p_i + p_j$.
+
+For~(2b), if $T_0$ is connected of $c$-units rooted at $v = u_0$, ordering $V(T_0) = (u_0, u_1, \dots, u_{m - 1})$ with $d_r := |N_{F[T_0]}(u_r) \cap \{u_0, \dots, u_{r - 1}\}| \ge 1$ ($r \ge 1$) and extracting $\coeff{x_{u_r}^{d_r}}{(\cdot)}$ recursively from $r = m - 1$ down to $1$ gives $\coeff{x_v^0 \prod_{r = 1}^{m - 1} x_{u_r}^{d_r}}{\GraphPoly_{F[T_0]}} = \pm 1 \neq 0$ with $d_r \ge 1 = c_{u_r}$. Since $S' := V(F) \setminus (T_0 \cup I) \subseteq V(F) \setminus \{v\} \subsetneq V(Y)$ has $Q + d_I \le 9$ and subset excesses $H + 6|I| - Q(I) - \PiPot_F(V(F) \setminus (Z \cup I)) \le 11$ for $Z \subseteq S'$ ($|Z| \ge 3$), $F[S']$ survives by Lemma~\ref{lem:master_m1}(1), so $\GraphPoly_{F[V(F) \setminus T_0]}|_{x_I = 0} \neq 0$ (Proposition~\ref{prop:capped_ring_semantics}(4)). Applying~(1) with $k = 1$: for $I = \{z\}$ ($d = 11 - Q_v$), $\min(10 - Q_z, 11 - Q_v) < 11 - Q_v$ gives $Q_z \ge Q_v$; for nonadjacent $I = \{z_1, z_2\}$ ($d = 10 - Q_v \ge 3$), since $10 - Q_{z_1}, 10 - Q_{z_2} \ge 3 > 0$, $\min(10 - Q_{z_1}, 10 - Q_v) + \min(10 - Q_{z_2}, 10 - Q_v) < 10 - Q_v$ forces both minima to be $< 10 - Q_v$, hence $(10 - Q_{z_1}) + (10 - Q_{z_2}) < 10 - Q_v$, i.e., $Q_{z_1} + Q_{z_2} \ge 11 + Q_v$.
+
+\item For~(3a), if $d_F(v) \le a_v$, failure of $F \setminus \{v\}$ holds by Lemma~\ref{lem:master_m1}(2a). Assume $b_v := d - a_v \ge 1$ ($d := d_F(v)$), put $Q_0 := \GraphPoly_{F \setminus \{v\}}$ in $R_{V(F) \setminus \{v\}, a|_{V(F) \setminus \{v\}}}$, and extract $\coeff{x_v^{d - j}}{\GraphPoly_F} = 0$ to obtain $Q_0 e_j(N_F(v)) = 0$ for $b_v \le j \le d$. With $s := |S|$, Proposition~\ref{prop:capped_ring_semantics}(3) reduces failure at $a - d_{\{v\}} + \mathbf{1}_S$ to showing
+\[
+Q_0 \prod_{i \in N_F(v) \setminus S} x_i = \coeff{t^{d - s}}{\left(Q_0 \frac{\prod_{i \in N_F(v)} (1 + x_i t)}{\prod_{i \in S} (1 + x_i t)}\right)} = \sum_{j = 0}^{d - s} (-1)^{d - s - j} Q_0 e_j(N_F(v)) h_{d - s - j}(S) = 0.
+\]
+Terms $j \ge b_v$ vanish by $Q_0 e_j(N_F(v)) = 0$. For $j < b_v$, $m := d - s - j \ge a_v + 1 - s$ (empty sum if $s = 0$). For $s > 0$, write $S = \{u_1, \dots, u_s\}$: in $\Q(x_S)[t]$, the degree-$\le (s - 1)$ polynomial $\sum_{r = 1}^s \frac{x_{u_r}^{s - 1}}{\prod_{\ell \neq r}(x_{u_r} - x_{u_\ell})} \prod_{\ell \neq r}(1 - x_{u_\ell} t)$ equals $1$ at $t = x_{u_1}^{-1}, \dots, x_{u_s}^{-1}$, hence equals $1$ identically; dividing by $\prod_{\ell = 1}^s (1 - x_{u_\ell} t)$ in $\Q(x_S)[[t]]$, extracting $\coeff{t^m}{(\cdot)}$, and multiplying by $\Vand(x_S)$ (Lemma~\ref{lem:vandermonde_kernel} convention) yields $\Vand(x_S) h_m(S) = \det(x_{u_r}^0, \dots, x_{u_r}^{s - 2}, x_{u_r}^{s - 1 + m})_{1 \le r \le s}$ in $\Q[x_S]$. Because $s - 1 + m \ge a_v > a_i$ for every $i \in S$, every term in the last column lies in $\CapIdeal_{a|_S}$, and since $\GraphPoly_{F[S]} = \pm \Vand(x_S)$ divides $Q_0$, $Q_0 h_m(S) = 0$. In $(Y, p)$ under an ordered deletion $M$ ($|M| \le 4$, $6|M| - e_Y(M) - p(M) \le 23 - h$), $p' = p + d_M - k$ satisfies $0 \le p' \le 9$; for $|X| \ge 3$ in $V(Y) \setminus M$, Lemma~\ref{lem:master_m1}(1) shows $Y[V(Y) \setminus (X \cup M)]$ survives (excess $\le h + (23 - h) - 12 = 11$), so Lemma~\ref{lem:reciprocal_reversal}(2b) forbids any $(b - k)$-payment on $X$. Given $0 \le \ell \le \min(k, b)$, an inclusion-minimal $X \subseteq V(Y) \setminus M$ of size $|X| \ge 3$ with $\DelPot'(X) := \DelPot(X) - \ell(X) \le 11$ equipped with loads $p'' := p|_X + d_{V(Y) \setminus X} - \ell \ge 0$ (as $\ell \le k \le d_M \le d_{V(Y) \setminus X}$) would satisfy $e_Y(Z) + p''(Z) - 6|Z| = \DelPot'(X) - \DelPot'(X \setminus Z) \le K(|Z|)$ for all nonempty $Z \subseteq X$: indeed $b_w - \ell_w \ge 0$ gives $\DelPot' \ge 4$ on singletons ($|Z| \ge 2 \implies 11 - 4 = 7 \le K(|Z|)$) and $\DelPot' \ge 8 - 1 = 7$ on pairs ($|Z| \ge 1 \implies 11 - 7 = 4 \le K(|Z|)$), while minimality of $X$ gives $\DelPot'(X \setminus Z) \ge 12$ when $|X \setminus Z| \ge 3$ ($Z \neq \emptyset$). Because $|X| < |Y|$, $(Y[X], p'')$ would survive by least-order minimality and reverse via Lemma~\ref{lem:reciprocal_reversal}(1) to a $(b - \ell)$-payment (hence $(b - k)$-payment) on $X$, impossible. Taking $M = \{v\}$ and $X = V(Y) \setminus \{v\}$ gives $h + 6 - p_v = \DelPot(V(Y) \setminus \{v\}) \ge 12 + |S|$. Clause~(3b) combines~(3a), Theorem~\ref{thm:clique_merge_and_cyclic_omissions}(3) on $Z = \{m_1, m_2\}$, and Lemma~\ref{lem:master_m1}(1)--(2a).
+
+\item \emph{Proof of M2.C1.} Deleting $y$ exempting $\{x\}$ ($p_x > p_y$) via~(3a) and releasing $x$ (demand $1 - 1 = 0$) via~(3b) leaves $R = Y \setminus \{x, y\}$ failing at $q = p|_{V(R)} + d_{\{y\}} \le 6$ with $c = b|_{V(R)} - d_{\{x\}} \ge 1$ (as $N_Y(x) \cap L = \emptyset$). Any nonempty proper $Z \subsetneq V(R)$ has $A := V(Y) \setminus (Z \cup \{y\}) \supseteq \{x, w\}$ ($w \in V(R) \setminus Z$, $b_w \ge 2$), so $\DelPot(A) \ge 10$ (if $|A| = 2$, $8 + 1 + 2 - 1 = 10$; if $|A| \ge 3$, $\DelPot(A) \ge 12$ by Theorem~\ref{thm:loaded_minimum_properties}(4)), giving excess $h + 6 - p_y - \DelPot(A) \le 7 \le 11$ by~\eqref{eq:s2_m1_excess}. Thus proper restrictions of $R$ survive, $c$ is nonpaying (Lemma~\ref{lem:master_m1}(2b)), and Lemma~\ref{lem:master_m1}(3a) ($|V(R)| \ge 7 \ge 3$) gives $12 \le H = h + 6 - p_y - \DelPot(\{x\}) = h + 1 - p_y \le 12$, forcing $h = 11, p_y = 0, H = 12$. If $y$ saw $w \in N_Y(x)$ with $p_w > 0$, exempting the clique $\{x, w\}$ at $y$ would reduce $H$ to $11$ while keeping proper excesses $\le 7$, violating least-order minimality of $(Y, p)$.
+
+\item \emph{Proof of M2.C2.} By Lemma~\ref{lem:master_m1}(2b),(3a)--(3b), $F$ fails at $10 - Q$, $Q \le 6$, and $|F| \ge 9$ (as $4 \le n \le 7 \implies \PiPot_F(F) \ge 14$, and $n = 8$ with $\PiPot_F(F) = 12$ forces an $8$-clique of $c$-units). If $Q_u \ge 2$ on $c$-unit edge $uv$, applying~(2b) on $T_0 = \{u, v\}$ ($\PiPot_F(A) \ge 9$ for $A \supseteq T_0$) gives $Q_z \ge Q_u \ge 2$ for all $z \in S := N_F(u) \setminus \{v\}$ ($12 + 6 - 9 \le 11$) and forbids any nonedge $\{z_1, z_2\} \subseteq S$ ($12 + 12 - 4 - 9 = 11$ vs.\ $Q_{z_1} + Q_{z_2} \le 12 < 11 + Q_u$). Hence $C := \{u\} \sqcup S$ is a clique of size $r := 11 - Q_u \le 8$ (Theorem~\ref{thm:no_biplanar_k9}), so $3 \le Q_u \le 6$ and $e_F(C) + Q(C) - 6r \ge \binom{r}{2} + r(5 - r) = \frac{r(9 - r)}{2} \ge 4$. Since $|V(F) \setminus C| \ge 2$ would give $H - \PiPot_F(V(F) \setminus C) \le 12 - 9 = 3 < 4$, we must have $V(F) \setminus C = \{v\}$, $|F| = 9$, $r = 8$, $Q_u = 3$. By Theorem~\ref{thm:no_biplanar_k9}, $e_F(F) \le \binom{9}{2} - 1 = 35$, so $c(F) = 12 + e_F(F) - 36 \le 11$, leaving $\ge 7$ $c$-units in $F$; repeating at $u$ with two other $c$-units $v', v'' \in C \setminus \{u\}$ forces $V(F) \setminus \{v'\}$ and $V(F) \setminus \{v''\}$ to be $8$-cliques, making $F \cong K_9$, contradicting Theorem~\ref{thm:no_biplanar_k9}.
+
+\item \emph{Proof of M2.C3.} Here $|F| \ge 8$, $Q \le 6$, and $F$ fails at $10 - Q$. On $T_0 = \{y, u_1, u_2\}$ with $Q_y \ge 2$, applying~(2b) on edges $\{y, u_1\}$ and $\{y, u_2\}$ gives $Q_z \ge Q_y \ge 2$ for every $z \in N_F[y]$ and forbids every nonedge inside $N_F(y)$ ($12 + 12 - 4 - 9 = 11$ vs.\ $\le 12 < 11 + Q_y$). Thus $N_F[y]$ is a clique of size $r := 12 - Q_y \le 8$ (Theorem~\ref{thm:no_biplanar_k9}), so $Q_y \ge 4$ ($r \in \{6, 7, 8\}$) and $e_F(N_F[y]) + Q(N_F[y]) - 6r \ge \binom{r}{2} + r(6 - r) = \frac{r(11 - r)}{2} \ge 12 = H$. By~\eqref{eq:s2_m1_excess} and Lemma~\ref{lem:master_m1}(3a), $V(F) \setminus N_F[y] = \emptyset$, so $V(F) = N_F[y]$, $r = 8$, $Q \equiv 4$, and $c \equiv 1$.
+
+\item \emph{Proof of M2.C4.} Suppose $a_0 := Q_j \ge 3$ and put $B := N_F[j] \setminus \{k\}$, of size $\ell := 11 - a_0 \in \{4, \dots, 8\}$, with $|V(F) \setminus B| \ge 2$ (in~(ii) assuming $Q_j, Q_k \ge 3$), so $|F| \ge 6$ and $F$ fails at $10 - Q$ (Lemma~\ref{lem:master_m1}(2b)). Deleting any $i \in B \setminus \{j\}$ of $Q_i < a_0$ exempting $\{j\}$ and releasing $\{j, k\}$ via~(3b) gives excess $\le 14 + 6 - 9 = 11$ ($Q' \le 8$), surviving by Lemma~\ref{lem:master_m1}(1), contradiction; thus $Q_i \ge a_0$ on $B$. Merging any nonedge $\{i_1, i_2\} \subseteq B$ with $Q_{i_1} + Q_{i_2} \le 10 + a_0$ via Theorem~\ref{thm:clique_merge_and_cyclic_omissions}(1) suppressing at $Y_0 = \{j\}$ (merged cap $(10 - Q_{i_1}) + (10 - Q_{i_2}) - (10 - a_0) \ge 0$), releasing $\{j, k\}$, and extracting $\coeff{x_m^0}{(\cdot)}$ (Proposition~\ref{prop:capped_ring_semantics}(4)) gives $Q'' \le 9$ and excess $\le 14 + 12 - 2 a_0 - 9 \le 11$, contradiction; thus every nonedge in $B$ has $Q$-sum $\ge 11 + a_0$. Setting $u_i := Q_i - a_0 \ge 0$, $U_{\mathrm{sum}} := \sum_{i \in B} u_i$, and letting $E_{\mathrm{non}}$ be the nonedges in $B$, summing $u_{i_1} + u_{i_2} \ge \ell$ over $E_{\mathrm{non}}$ (each $i \in B \setminus \{j\}$ lies in $\le \ell - 2$ nonedges) gives $\ell |E_{\mathrm{non}}| \le (\ell - 2) U_{\mathrm{sum}}$, so $U_{\mathrm{sum}} \ge |E_{\mathrm{non}}|$ (and at $a_0 = 3, \ell = 8$, $|E_{\mathrm{non}}| \ge 1 \implies U_{\mathrm{sum}} \ge 8$ and $6 U_{\mathrm{sum}} \ge 8 |E_{\mathrm{non}}|$, forcing $U_{\mathrm{sum}} - |E_{\mathrm{non}}| \ge 2$). Hence $e_F(B) + Q(B) - 6\ell = \frac{\ell(9 - \ell)}{2} + U_{\mathrm{sum}} - |E_{\mathrm{non}}| \ge 4$ (and $\ge 6$ whenever $a_0 \ge 4$ or $|E_{\mathrm{non}}| \ge 1$). In~(i), $|V(F) \setminus B| \ge 3$ gives $H - \PiPot_F(V(F) \setminus B) \le 14 - 12 = 2 < 4$, impossible. In~(ii) with $w \in V(F) \setminus (N_F[j] \cup N_F[k])$, $H - \PiPot_F(V(F) \setminus B) \le 14 - 9 = 5$ forces $a_0 = 3$, $|E_{\mathrm{non}}| = 0$ ($B \cong K_8$), and $V(F) \setminus B = \{k, w\}$; symmetry at $k$ forces $V(F) \setminus (N_F[k] \setminus \{j\}) = \{j, w\}$, making $B \sqcup \{k\} \cong K_9$, contradicting Theorem~\ref{thm:no_biplanar_k9}.
+
+\item \emph{Proof of M2.C5.} Because $Y[S]$ fails at $10 - p'$ with $0 \le p' \le 8$, Lemma~\ref{lem:master_m1}(1) yields $Z \subseteq S$ ($|Z| \ge 3$) violating budget $11$, so $A := V(Y) \setminus (Z \cup M) \supseteq U$ satisfies $\DelPot(A) \le h + 6 - p(M) - e_Y(M) - \varepsilon(Z) \le 17$. Put $M_x := \{x\} \cup (N_Y(x) \cap L \cap A)$; by Theorem~\ref{thm:unit_sites_matching}(2), either $M_x = \{x\}$ ($\DelPot(M_x) = 5$) or $M_x = \{x, x'\}$ ($\DelPot(M_x) = 9$) with no vertex of $A \setminus M_x$ in $L \cap N_Y(M_x)$. On $F := Y[A \setminus M_x]$ ($|F| \ge 4 - |M_x| \ge 2$) with $Q := p|_{V(F)} + d_{V(Y) \setminus A}$, Theorem~\ref{thm:short_clique_boundary}(2) ensures $c_v = b_v - d_{M_x}(v) \ge 1$ for all $v \in V(F)$, and $\DelPot(A) = \DelPot(M_x) + \PiPot_F(F)$. If a nonempty $W_0 \subseteq V(F)$ paid $c$ via row $\theta$ (forcing $e_Y(W_0) \ge |W_0| \implies |W_0| \ge 3$), extracting $\coeff{x_x^0}{(\cdot)}$ (and $\coeff{x_{x'}^1}{(\cdot)}$ if $M_x = \{x, x'\}$) in $\GraphPoly_{Y[W_0 \sqcup M_x]}$ forces all cuts between $M_x$ and $W_0$ toward $W_0$, producing a row on $W_0 \sqcup M_x$ ($|W_0 \sqcup M_x| \ge 4$) that is $1$-short solely at $x$ with nonadjacent exterior neighbors $r, a \in N_Y(x) \setminus A$, contradicting Theorem~\ref{thm:short_clique_boundary}(1b). Thus $c$ is nonpaying on $F$. By Lemma~\ref{lem:master_m1}(3a), $M_x = \{x, x'\}$ would give $\DelPot(A) = 9 + \PiPot_F(F) \ge 9 + 9 = 18 > 17$, impossible; hence $M_x = \{x\}$, $|F| = |A| - 1 \ge 3$, $\PiPot_F(F) \ge 12$, and $17 \ge h + 6 - p(M) - e_Y(M) - \varepsilon(Z) \ge 5 + \PiPot_F(F) \ge 17$ forces equality throughout.
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[Master Lemma M3: Single and Two-Stage Nonedge Mergers with Common-Clique Suppression]\label{lem:master_m3}
+% Lean: EarthMoon.master_nonedge_merger_suppression
+Let $(Y, p)$ be a least-order loaded failure inside a finite simple biplanar cap-$10$ failure $D$.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Single nonedge merger, cascade release, and last-duplicate omission.} Let $(F, Q, c)$ be an induced restriction of $(Y, p)$ failing at caps $a_v = 10 - Q_v$ ($0 \le Q_v \le 10$), and let $B = \{r, s\} \subseteq V(F)$ be two distinct nonadjacent vertices sharing a common-neighbor clique $K \subseteq N_F(r) \cap N_F(s)$ such that $a_m := a_r + a_s - \max\bigl(\{a_r, a_s\} \cup \{a_v : v \in K\}\bigr) \ge 0$ (automatic whenever $Q_r + Q_s \le 10$). Identifying $\{r, s\}$ into $m$ of cap $a_m$ while suppressing one duplicate spoke to each $v \in K$, releasing any cascade $R_0 \subseteq V(F) \setminus B$ of vertices reaching nonpositive current demand, and extracting $\coeff{x_m^0}{(\cdot)}$ while optionally omitting one duplicate spoke on any clique $K_{\mathrm{dup}} \subseteq (N_F(r) \cap N_F(s)) \setminus (K \cup R_0)$ satisfying $a_y \le a_m$ for all $y \in K_{\mathrm{dup}}$ (automatic for any such clique when $Q_r = Q_s = 0$, as $a_m = 10$) leaves the simple induced subgraph $F[S]$ ($S := V(F) \setminus (B \cup R_0)$) failing at charges
+\[
+Q'_v := Q_v + d_B(v) - \mathbf{1}_{v \in (K \setminus R_0) \sqcup K_{\mathrm{dup}}} \qquad (v \in S).
+\]
+
+\item \emph{(Corollary M3.C1) Common-pair merger at a $(1, 2)$-demand edge.} In $(Y, p)$, let $xv \in E(Y)$ satisfy $b_x = 1$ and $b_v = 2$, let $B = \{r, s\} \subseteq N_Y(x) \cap N_Y(v)$ be two distinct nonadjacent common neighbors of $x$ and $v$, and let $E_0 \subseteq (N_Y(r) \cap N_Y(s) \cap N_Y(x) \cap N_Y(v)) \setminus \{x, v\}$ satisfy $|E_0| \le 1$. Then $R := Y \setminus (\{x, v\} \sqcup B)$ at charges $q_w := p_w + d_B(w) - \mathbf{1}_{w \in E_0} \le 7$ ($w \in V(R)$) fails caps $10 - q$, every proper induced subgraph of $R$ survives, $c_w = b_w - d_{\{x, v\}}(w) - \mathbf{1}_{w \in E_0} \ge 1$ is nonpaying, and $12 \le H = \PiPot_R(R) = h + 2 - p(B) - |E_0| \le 13 - |E_0|$. In particular:
+\begin{enumerate}[label=(\alph*)]
+\item $p_r + p_s \le h - 10 - |E_0| \le 1 - |E_0|$ (if $|E_0| = 1$, then $h = 11$, $p_r = p_s = 0$, $H = 12$, and $b_{e_0} \ge 4$ for $E_0 = \{e_0\}$);
+\item $x$ is isolated in $L$ ($N_Y(x) \cap L = \emptyset$) and $(N_Y(x) \cap N_Y(v) \cap W) \setminus B = \emptyset$;
+\item if $p_r = p_s = 0$ and $E_0 = \emptyset$, no $c$-unit of $R$ lies in $N_Y(r) \cap N_Y(s)$.
+\end{enumerate}
+
+\item \emph{Two-stage kept-letter identification.} In the setting of~(1), before extracting $\coeff{x_m^0}{(\cdot)}$ (in the failed multigraph $G_2$ on $\{m\} \sqcup S$, where $a_m \ge 10 - Q(B)$, $\mu_{G_2}(m, d) = 2$ for every $d \in (N_F(r) \cap N_F(s)) \setminus (K \cup R_0)$, and $\mu_{G_2}(m, w) = 0$ for every $w \in S \setminus (N_F(r) \cup N_F(s))$), let $w \in S \setminus (N_F(r) \cup N_F(s))$ and let $D_1 \subseteq (N_F(r) \cap N_F(s) \cap N_F(w)) \setminus (K \cup R_0)$ be a clique (e.g.\ a singleton $\{d\}$) such that $a_{m'} := a_m + a_w - \max\bigl(\{a_m, a_w\} \cup \{a_u : u \in D_1\}\bigr) \ge 0$ (automatic whenever $a_m + a_w \ge 10$, in particular whenever $Q(B) + Q_w \le 10$). Merging $\{m, w\}$ into $m'$ suppressing one duplicate spoke to each $d \in D_1$, releasing any second full-degree cascade $R_1 \subseteq S \setminus \{w\}$, and extracting $\coeff{x_{m'}^0}{(\cdot)}$ leaves the simple induced subgraph $F[S \setminus (\{w\} \cup R_1)]$ failing at charges $Q''_u := Q_u + d_{B \sqcup \{w\}}(u) - \mathbf{1}_{u \in ((K \setminus R_0) \sqcup D_1) \setminus R_1}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We use Definition~\ref{def:loaded_failure}, Proposition~\ref{prop:capped_ring_semantics}, Theorem~\ref{thm:clique_merge_and_cyclic_omissions}, Theorem~\ref{thm:loaded_minimum_properties}, Theorem~\ref{thm:short_clique_boundary}, Lemma~\ref{lem:master_m1}, and Lemma~\ref{lem:master_m2}.
+\begin{enumerate}[label=(\arabic*)]
+\item Since $K$ is already a clique in $F$, Theorem~\ref{thm:clique_merge_and_cyclic_omissions}(1) merges $\{r, s\}$ into $m$ of cap $a_m \ge 0$ without adding any edges inside $V(F) \setminus B$, giving $\mu(m, v) = d_B(v) - \mathbf{1}_{v \in K}$ (in particular $\mu(m, d) = 2$ for $d \in (N_F(r) \cap N_F(s)) \setminus K$). Releasing $R_0$ via Lemma~\ref{lem:master_m1}(2a) preserves failure on $G_2$ with vertex set $\{m\} \sqcup S$ at unchanged caps $(a_m, a|_S)$. Because every $y \in K_{\mathrm{dup}}$ satisfies $\mu_{G_2}(m, y) = 2$ and $a_y \le a_m$, applying the doubled-spoke rule of Theorem~\ref{thm:clique_merge_and_cyclic_omissions}(2) at hub $z = m$ with clique $Y = K_{\mathrm{dup}}$ (and Proposition~\ref{prop:capped_ring_semantics}(4) when $K_{\mathrm{dup}} = \emptyset$) yields failure of $F[S]$ at caps $a_v - (d_B(v) - \mathbf{1}_{v \in (K \setminus R_0) \sqcup K_{\mathrm{dup}}}) = 10 - Q'_v$.
+
+\item In $(Y, p)$, $p_r, p_s \le 5$ (Theorem~\ref{thm:loaded_minimum_properties}(4)) implies $p_r + p_s \le 10$, and $K := \{x, v\} \sqcup E_0 \subseteq N_Y(r) \cap N_Y(s)$ is a clique of size $2 + |E_0|$. Applying~(1) with $K_{\mathrm{dup}} = \emptyset$: after suppressing one spoke at each vertex of $K$, $x$ has degree $d_Y(x) - 1 = a_x$ (demand $0$) and releases, reducing $v$'s degree to $d_Y(v) - 2 = a_v$ (demand $0$) so $R_0 = (x, v)$ releases, leaving $R = Y \setminus (\{x, v\} \sqcup B)$ failing at $q_w = p_w + d_B(w) - \mathbf{1}_{w \in E_0} \le 7$ ($0 \le q_w \le d_D(w) - d_R(w)$) with demands $c_w = b_w - d_{\{x, v\}}(w) - \mathbf{1}_{w \in E_0}$. Note $\DelPot(\{x, v\}) = 8 + (1 + 2) - 1 = 10$. For any nonempty proper $Z \subsetneq V(R)$, $V(Y) \setminus (Z \sqcup B) \supseteq \{x, v\} \sqcup (V(R) \setminus Z)$ has size $\ge 3$, so $\DelPot(V(Y) \setminus (Z \sqcup B)) \ge 12$ (Theorem~\ref{thm:loaded_minimum_properties}(4)) and~\eqref{eq:s2_m1_excess} of Lemma~\ref{lem:master_m1}(1) gives $e_R(Z) + q(Z) - 6|Z| \le 11 + 12 - 0 - 12 = 11$; thus all proper induced subgraphs of $R$ survive, $c \ge 1$ is nonpaying (Lemma~\ref{lem:master_m1}(2b)), and since $|V(R)| = |Y| - 4 \ge 5 \ge 3$ (Theorem~\ref{thm:loaded_minimum_properties}(3)), Lemma~\ref{lem:master_m1}(3a) and~\eqref{eq:s2_m1_excess} give $12 \le H = h + 12 - p(B) - \DelPot(\{x, v\}) - |E_0| = h + 2 - p(B) - |E_0| \le 13 - |E_0|$. This immediately proves~(2a). For~(2b), any unit mate $x' \in N_Y(x) \cap L$ cannot lie in $B \subseteq N_Y(v)$ by Theorem~\ref{thm:short_clique_boundary}(2) ($b_v = 2$) and cannot lie in $V(R)$ since $c_{x'} \le 1 - 1 = 0$ would contradict $c \ge 1$; similarly any $w \in (N_Y(x) \cap N_Y(v)) \setminus B$ has $1 \le c_w = b_w - 2 - \mathbf{1}_{w \in E_0}$, forcing $b_w \ge 3$ (and $b_{e_0} \ge 4$ on $E_0$). For~(2c), if $p_r = p_s = 0$ ($a_m = 10$) and $E_0 = \emptyset$, any $u \in V(R) \cap N_Y(r) \cap N_Y(s)$ with $c_u = 1$ could be taken as $K_{\mathrm{dup}} = \{u\}$ in~(1), dropping $u$'s demand on $R$ to $0$ and releasing $u$ via Lemma~\ref{lem:master_m1}(2a) (or Lemma~\ref{lem:master_m2}(3b)) to make $R \setminus \{u\}$ fail at $10 - q|_{V(R) \setminus \{u\}}$, contradicting proper survival of $R$.
+
+\item In the failed multigraph $G_2$ on $\{m\} \sqcup S$, $\mu_{G_2}(m, w) = 0$ and every $d \in D_1$ satisfies $\mu_{G_2}(m, d) = 2$ and $\mu_{G_2}(w, d) = 1$, while $D_1$ is already a clique in $S$. Applying Theorem~\ref{thm:clique_merge_and_cyclic_omissions}(1) to $\{m, w\}$ with common-neighbor clique $D_1$ creates $m'$ of cap $a_{m'} \ge 0$ without adding edges inside $S \setminus \{w\}$, with spoke multiplicity $\mu(m', u) = (d_B(u) - \mathbf{1}_{u \in K}) + d_{\{w\}}(u) - \mathbf{1}_{u \in D_1} = d_{B \sqcup \{w\}}(u) - \mathbf{1}_{u \in (K \setminus R_0) \sqcup D_1}$ for $u \in S \setminus \{w\}$ (reducing each $d \in D_1$ by $1$ in total degree). Releasing $R_1$ via Lemma~\ref{lem:master_m1}(2a) and extracting $\coeff{x_{m'}^0}{(\cdot)}$ via Proposition~\ref{prop:capped_ring_semantics}(4) leaves $F[S \setminus (\{w\} \cup R_1)]$ failing at caps $10 - Q''$.
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[Master Lemma M4: Symmetric Diagonal Propagation and Euler-Derivation Contact Equality]\label{lem:master_m4}
+% Lean: EarthMoon.master_symmetric_contact_polynomial
+Let $F = (V_F, E_F)$ be a finite simple graph failing at caps $a \in \N^{V_F}$ with demands $c_v := d_F(v) - a_v$ ($v \in V_F$), let $U \subsetneq V_F$ be nonempty with exterior $E := V_F \setminus U$, define the capped exterior annihilator quotient algebra
+\[
+\mathcal{R}_E := R_{E, a|_E} \big/ \Ann_{R_{E, a|_E}}\bigl(\overline{\GraphPoly_{F[E]}}\bigr),
+\]
+and for each $i \in U$ define $A_i(s) := \prod_{j \in N_F(i) \cap E} (1 - x_j s) \in \mathcal{R}_E[s]$ and $\widetilde{A}_i(s) := A_i(-s) = \prod_{j \in N_F(i) \cap E} (1 + x_j s) \in \mathcal{R}_E[s]$.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Reversed cut product and symmetric diagonal propagation.} In $\mathcal{R}_E[z_U]$, every coefficient of $\GraphPoly_{F[U]}(z_U) \prod_{i \in U} A_i(z_i)$ at $z_U^\theta$ with $\theta \ge c|_U$ vanishes in $\mathcal{R}_E$. Suppose $x, y \in U$ are adjacent ($c_x \le 2, c_y \le 2$), and extracting fixed exponents $\theta_0 \in \N^{U \setminus \{x, y\}}$ with $\theta_0 \ge c|_{U \setminus \{x, y\}}$ yields $(z_x - z_y) G(z_x, z_y) A_x(z_x) A_y(z_y)$ where $G(z_x, z_y) = \sum_{d \ge 2} G_d(z_x, z_y) \in \mathcal{R}_E[z_x, z_y]$ is symmetric ($G(z_x, z_y) = G(z_y, z_x)$) with homogeneous degree-$2$ part $G_2(z_x, z_y) = \lambda (z_x^2 + z_y^2) + \mu z_x z_y$ ($\lambda, \mu \in \Q$) satisfying $\mu \neq 0$ and $\mu \neq \lambda$ (in particular when $G_2 = \mu z_x z_y$ or $G_2 = \lambda (z_x + z_y)^2$ with $\mu, \lambda \in \Q^\times$). Then $A_x(s) = A_y(s)$ in $\mathcal{R}_E[s]$.
+
+\item \emph{Vandermonde linear-sum and Euler derivation switch.} Suppose $U = \{x, y, u_2, \dots, u_k\}$ is a $(k + 1)$-clique in $F$ ($k \ge 1$) with $c_x \le 1$, $c_y \le 1$, and $c_{u_r} \le r$ for $2 \le r \le k$. Then the quadratic Euler derivation $\mathcal{D} := \sum_{j \in E} x_j^2 \frac{\partial}{\partial x_j}$ preserves the ideal of $\Q[x_E]$ defining $\mathcal{R}_E$, $\sum_{j \in N_F(x) \cap E} x_j^r = \sum_{j \in N_F(y) \cap E} x_j^r$ holds in $\mathcal{R}_E$ for every integer $r \ge 1$, and $A_x(s) = A_y(s)$ (equivalently $\widetilde{A}_x(s) = \widetilde{A}_y(s)$) in $\mathcal{R}_E[s]$.
+
+\item \emph{Neighborhood equality from contact-polynomial equality.} Suppose $F$ is an induced restriction of $(Y, p)$ at $a = 10 - Q$ ($0 \le Q \le d_D - d_F$) and $A_x(s) = A_y(s)$ in $\mathcal{R}_E[s]$. If $F[E]$ survives at reduced caps $a|_E - d_{\{x\}}$ and $a|_E - d_{\{y\}}$, then $|N_F(x) \cap E| = |N_F(y) \cap E|$; if moreover $F[E \setminus \{z\}]$ survives at caps $a|_{E \setminus \{z\}} - d_{\{x, z\}}$ for every $z \in E \setminus N_F(x)$, then $N_F(x) \cap E = N_F(y) \cap E$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We use Definition~\ref{def:loaded_failure}, Proposition~\ref{prop:capped_ring_semantics}, Lemma~\ref{lem:reciprocal_reversal}, and Lemma~\ref{lem:master_m1}.
+\begin{enumerate}[label=(\arabic*)]
+\item Factoring $\GraphPoly_F(x_U, x_E) = \pm \GraphPoly_{F[E]}(x_E) \GraphPoly_{F[U]}(x_U) \prod_{i \in U} \prod_{j \in N_F(i) \cap E} (x_i - x_j)$ and reversing $U$-variables about $d_F|_U$ via Lemma~\ref{lem:reciprocal_reversal}(1) ($x_i \mapsto z_i^{-1}$ multiplied by $\prod_{i \in U} z_i^{d_F(i)}$, using $d_F(i) = d_{F[U]}(i) + |N_F(i) \cap E|$) yields $\bigl(\prod_{i \in U} z_i^{d_F(i)}\bigr) \GraphPoly_F(z_U^{-1}, x_E) = \pm \GraphPoly_{F[E]}(x_E) \GraphPoly_{F[U]}(z_U) \prod_{i \in U} A_i(z_i)$. Since the $z_i$-degree of the right-hand side is at most $d_F(i)$ and $c_i \le \theta_i \le d_F(i) \iff 0 \le d_F(i) - \theta_i \le a_i$, failure $\GraphPoly_F \in \CapIdeal_a$ and Proposition~\ref{prop:capped_ring_semantics}(2) force $\coeff{z_U^\theta}{\bigl(\GraphPoly_{F[U]}(z_U) \prod_{i \in U} A_i(z_i)\bigr)} = 0$ in $\mathcal{R}_E$ for all $\theta \ge c|_U$.
+
+Put $H(z_x, z_y) := G(z_x, z_y) A_x(z_x) A_y(z_y)$ and $h_{p, q} := \coeff{z_x^p z_y^q}{H}$. Because $c_x, c_y \le 2$, $\coeff{z_x^u z_y^v}{((z_x - z_y) H)} = h_{u - 1, v} - h_{u, v - 1} = 0$ in $\mathcal{R}_E$ for all $u, v \ge 2$, so stepping along the anti-diagonal gives $h_{1 + k, 1} = h_{k, 2} = \dots = h_{1, 1 + k}$ for every integer $k \ge 1$. Write $A_x(s) = \sum_{r \ge 0} \alpha_r s^r$ and $A_y(s) = \sum_{r \ge 0} \beta_r s^r$ ($\alpha_0 = \beta_0 = 1$), and induct on $k \ge 1$ assuming $\alpha_r = \beta_r$ for $0 \le r < k$. In $H = \sum_{d \ge 2} G_d(z_x, z_y) \sum_{p, q \ge 0} \alpha_p \beta_q z_x^p z_y^q$ at total degree $d + p + q = k + 2$, every term with $d \ge 3$ has $p + q \le k - 1$ (so $p, q < k$) and every $d = 2$ term with $1 \le p \le k - 1$ also has $p, q < k$; by the induction hypothesis and symmetry of $G_d$, those partial sums are symmetric in $(z_x, z_y)$ and cancel in $h_{1 + k, 1} - h_{1, 1 + k}$. Only $G_2(z_x, z_y)(\alpha_k z_x^k + \beta_k z_y^k)$ remains, giving
+\[
+0 = h_{1 + k, 1} - h_{1, 1 + k} = \begin{cases}
+(\mu - \lambda)(\alpha_1 - \beta_1) & (k = 1), \\
+\mu (\alpha_k - \beta_k) & (k \ge 2).
+\end{cases}
+\]
+Since $\mu - \lambda, \mu \in \Q^\times$, $\alpha_k = \beta_k$ for all $k \ge 1$, proving $A_x(s) = A_y(s)$ in $\mathcal{R}_E[s]$.
+
+\item Because $U$ is a $(k + 1)$-clique, $\GraphPoly_{F[U]}(z_U) = \pm \Vand(z_x, z_y, z_{u_2}, \dots, z_{u_k})$ is homogeneous of degree $e_F(U) = \binom{k + 1}{2}$. By~(1), extracting $\theta = (1, 1, 2, 3, \dots, k) \ge c|_U$ (of sum $|\theta| = e_F(U) + 1$) vanishes in $\mathcal{R}_E$. Any nonzero contribution to $z_U^\theta$ must take degree $e_F(U)$ from $\Vand(z_U)$ (a permutation of $(0, 1, \dots, k)$) and degree $1$ from $\prod_{i \in U} A_i(z_i)$; since no permutation of $(0, 1, \dots, k)$ assigns $1$ to both $x$ and $y$, the degree-$1$ contact factor must fall on $x$ or $y$, pairing with the opposite-sign Vandermonde permutations $(0, 1, 2, \dots, k)$ and $(1, 0, 2, \dots, k)$ to yield $\sum_{j \in N_F(x) \cap E} x_j = \sum_{j \in N_F(y) \cap E} x_j$ in $\mathcal{R}_E$.
+
+Let $\mathcal{J}_E := \{g \in \Q[x_E] : g \GraphPoly_{F[E]} \in \CapIdeal_{a|_E}\}$ be the ideal defining $\mathcal{R}_E = \Q[x_E] / \mathcal{J}_E$. For every $j \in E$, $\mathcal{D}(x_j^{a_j + 1}) = (a_j + 1) x_j^{a_j + 2} \in \CapIdeal_{a|_E}$, so $\mathcal{D}(\CapIdeal_{a|_E}) \subseteq \CapIdeal_{a|_E}$ by the Leibniz rule; on each edge factor of $\GraphPoly_{F[E]}$, $\mathcal{D}(x_u - x_w) = x_u^2 - x_w^2 = (x_u + x_w)(x_u - x_w)$, so $\mathcal{D}(\GraphPoly_{F[E]}) = \Lambda_E \GraphPoly_{F[E]}$ with $\Lambda_E := \sum_{uw \in E(F[E])} (x_u + x_w)$. Hence for any $g \in \mathcal{J}_E$, $\mathcal{D}(g) \GraphPoly_{F[E]} = \mathcal{D}(g \GraphPoly_{F[E]}) - \Lambda_E (g \GraphPoly_{F[E]}) \in \CapIdeal_{a|_E}$, proving $\mathcal{D}(\mathcal{J}_E) \subseteq \mathcal{J}_E$. Since $\mathcal{D}^{r - 1}(x_j) = (r - 1)! \, x_j^r$, applying $\frac{1}{(r - 1)!} \mathcal{D}^{r - 1}$ in $\mathcal{R}_E$ equates the power sums $p_r(N_F(x) \cap E) = p_r(N_F(y) \cap E)$ for all $r \ge 1$. By Newton's identity $m \, e_m(S) = \sum_{r = 1}^m (-1)^{r - 1} e_{m - r}(S) p_r(S)$ ($m \ge 1$, $e_0 = 1$, invertible $m \in \Q^\times$), induction on $m$ gives $e_m(N_F(x) \cap E) = e_m(N_F(y) \cap E)$ in $\mathcal{R}_E$ for all $m \ge 1$, so $A_x(s) = A_y(s)$ and $\widetilde{A}_x(s) = A_x(-s) = A_y(-s) = \widetilde{A}_y(s)$ in $\mathcal{R}_E[s]$.
+
+\item Put $S_x := N_F(x) \cap E$ and $S_y := N_F(y) \cap E$. By Proposition~\ref{prop:capped_ring_semantics}(3) (and Lemma~\ref{lem:master_m1}(1) when checking survival), survival of $F[E]$ at $a|_E - d_{\{x\}}$ means $\bigl(\prod_{j \in S_x} x_j\bigr) \GraphPoly_{F[E]} \notin \CapIdeal_{a|_E}$, i.e., $\coeff{s^{|S_x|}}{A_x(s)} \neq 0$ in $\mathcal{R}_E$; thus $A_x(s) = A_y(s)$ gives $|S_x| \le |S_y|$, and symmetrically $|S_y| \le |S_x|$, so $|S_x| = |S_y|$ and $\bigl(\prod_{j \in S_x} x_j\bigr) \GraphPoly_{F[E]} \equiv \bigl(\prod_{j \in S_y} x_j\bigr) \GraphPoly_{F[E]} \pmod{\CapIdeal_{a|_E}}$. If some $z \in S_y \setminus S_x$ existed, specializing $x_z = 0$ via Proposition~\ref{prop:capped_ring_semantics}(4) kills the right-hand side while leaving the left-hand side equal up to sign to $\bigl(\prod_{w \in E \setminus \{z\}} x_w^{d_{\{x, z\}}(w)}\bigr) \GraphPoly_{F[E \setminus \{z\}]} \notin \CapIdeal_{a|_{E \setminus \{z\}}}$ (by survival at $a|_{E \setminus \{z\}} - d_{\{x, z\}}$ and Proposition~\ref{prop:capped_ring_semantics}(3)), a contradiction. Thus $S_y \subseteq S_x$ and $|S_x| = |S_y|$ gives $S_x = S_y$.
+\end{enumerate}
+\end{proof}

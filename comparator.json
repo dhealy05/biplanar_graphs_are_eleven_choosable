@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenge",
+  "definition_names": [],
+  "permitted_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "solution_module": "Solution",
+  "theorem_names": [
+    "EarthMoon.biplanar_cap10_survival",
+    "EarthMoon.biplanar_eleven_choosable_and_colorable"
+  ]
+}

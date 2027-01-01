@@ -1,0 +1,40 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,url,array}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\input{macros}
+
+\title{Every Biplanar Graph Is $11$-Choosable:\\A Bound of Eleven Colors for the Earth--Moon Problem}
+\author{Daniel J. Healy\\{\small\texttt{AttractorState.com}} \and Liz Lemma\\{\small\texttt{LizLemma.com}}}
+\date{January 1, 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $G$ be any finite simple undirected graph whose edge set partitions into two planar spanning subgraphs. Assigning one variable $x_v$ to each vertex $v \in V(G)$ across both layers and an arbitrary orientation to each edge, we prove that over $\Q$ the signed edge-difference polynomial $P_G(x) = \prod_{uv \in E(G)} (x_u - x_v)$ admits a nonzero collected coefficient $[x^\alpha] P_G \neq 0$ with $0 \le \alpha_v \le 10$ at every vertex $v \in V(G)$. By Alon's Combinatorial Nullstellensatz (via univariate Lagrange interpolation), every finite simple biplanar graph is $11$-choosable ($\chi_\ell(G) \le 11$) and hence properly $11$-colorable. This improves the classic upper bound $9 \le M \le 12$ on the maximum chromatic number $M$ of thickness-two (Earth--Moon) graphs to $M \le 11$.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\input{sec1_planar_foundation}
+\input{sec2_polynomial_minimum}
+\input{sec3a_unit_components}
+\input{sec3b_unrestricted_triangles}
+\input{sec4_planar_regions}
+\input{sec5a_base_allocation}
+\input{sec5b_four_five_and_main}
+
+\end{document}

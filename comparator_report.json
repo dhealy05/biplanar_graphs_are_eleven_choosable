@@ -1,0 +1,93 @@
+{
+  "version": "0.1.0",
+  "sandboxed": true,
+  "report": {
+    "resolve_dependencies": {
+      "output": {
+        "proc": {
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      "judgement": "success"
+    },
+    "kernel_reports": {
+      "Lean default": {
+        "output": {
+          "proc": {
+            "stdout": "",
+            "stderr": ""
+          }
+        },
+        "judgement": "success"
+      }
+    },
+    "export_solution": {
+      "output": {
+        "proc": {
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      "judgement": "success"
+    },
+    "export_challenge": {
+      "output": {
+        "proc": {
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      "judgement": "success"
+    },
+    "config": {
+      "theorem_names": [
+        "EarthMoon.biplanar_cap10_survival",
+        "EarthMoon.biplanar_eleven_choosable_and_colorable"
+      ],
+      "solution_module": "Solution",
+      "permitted_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "definition_names": [],
+      "challenge_module": "Challenge"
+    },
+    "compare_statements": {
+      "output": {
+        "str": {
+          "string": ""
+        }
+      },
+      "judgement": "success"
+    },
+    "check_axioms": {
+      "output": {
+        "str": {
+          "string": ""
+        }
+      },
+      "judgement": "success"
+    },
+    "build_solution": {
+      "output": {
+        "proc": {
+          "stdout": "\u2714 [3930/4064] Built EarthMoon.GraphHelpers (816ms)\n\u2714 [3932/4064] Built EarthMoon.Planar.Heredity (1.7s)\n\u2714 [3934/4064] Built EarthMoon.Planar.Triangulation (1.5s)\n\u2714 [3936/4064] Built EarthMoon.Planar.NoBiplanarK9 (2.9s)\n\u2714 [3938/4064] Built EarthMoon.Polynomial.Base (1.0s)\n\u2714 [3940/4064] Built EarthMoon.Polynomial.CappedRing (3.2s)\n\u2714 [3942/4064] Built EarthMoon.Local.ExcessTwelveThirteen (8.9s)\n\u2714 [3944/4064] Built EarthMoon.Polynomial.Merging (9.4s)\n\u2714 [3946/4064] Built EarthMoon.Polynomial.LoadedMin (2.2s)\n\u2714 [3948/4064] Built EarthMoon.Regions.Base (1.9s)\n\u2714 [3950/4064] Built EarthMoon.Allocation.GeometricRequests (3.9s)\n\u2714 [3952/4064] Built EarthMoon.Regions.HallPlacement (4.6s)\n\u2714 [3954/4064] Built EarthMoon.Polynomial.Master (10s)\n\u2714 [3956/4064] Built EarthMoon.Local.UnitConnections (15s)\n\u2714 [3958/4064] Built EarthMoon.Local.LeafAndPath (11s)\n\u2714 [3960/4064] Built EarthMoon.Local.LowerNeighbor (6.4s)\n\u2714 [3962/4064] Built EarthMoon.Local.DoubleLinks (16s)\n\u26a0 [3964/4064] Built EarthMoon.Local.DoubleComponents (6.5s)\nwarning: EarthMoon/Local/DoubleComponents.lean:2629:27: Variable name `hz` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hz\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nwarning: EarthMoon/Local/DoubleComponents.lean:2629:51: Variable name `huz` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _huz\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n\u2714 [3966/4064] Built EarthMoon.Local.DoubleTriangles (14s)\n\u2714 [3968/4064] Built EarthMoon.Local.LowTwoMarkAndPath (24s)\n\u2714 [3970/4064] Built EarthMoon.Regions.ReservationHelpers (7.0s)\n\u2714 [3972/4064] Built EarthMoon.Local.ClawAndLowCommonPair (57s)\n\u2714 [3974/4064] Built EarthMoon.Regions.PreliminaryOwners (110s)\n\u26a0 [3976/4064] Built EarthMoon.Local.CrowdedLowAndFourPath (12s)\nwarning: EarthMoon/Local/CrowdedLowAndFourPath.lean:2667:5: Variable name `hDisj` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hDisj\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n\u2714 [3978/4064] Built EarthMoon.Allocation.Base (3.4s)\n\u2714 [3980/4064] Built EarthMoon.Allocation.TriangleSides (2.2s)\n\u26a0 [3982/4064] Built EarthMoon.Allocation.OppositeTriangles (4.7s)\nwarning: EarthMoon/Allocation/OppositeTriangles.lean:2141:5: Variable name `hCenters` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hCenters\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n\u26a0 [3984/4064] Built EarthMoon.Allocation.FourFiveOwners (6.9s)\nwarning: EarthMoon/Allocation/FourFiveOwners.lean:3155:30: Variable name `C` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _C\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n\u2714 [3986/4064] Built EarthMoon.Allocation.ConcentratedTriples (9.2s)\n\u2714 [3988/4064] Built EarthMoon.Allocation.SplitAndOpenTriples (18s)\n\u2714 [3990/4064] Built EarthMoon.Allocation.OwnerAccounts (19s)\n\u2714 [3992/4064] Built EarthMoon.Allocation.OwnerListsBridge (958ms)\n\u2714 [3994/4064] Built EarthMoon.Allocation.LowLists (1.1s)\n\u2714 [3996/4064] Built EarthMoon.Allocation.TriangleLists (1.3s)\n\u2714 [3998/4064] Built EarthMoon.Allocation.LowCompatibility (2.1s)\n\u2714 [4000/4064] Built EarthMoon.Allocation.SmallCenters (1.4s)\n\u2714 [4002/4064] Built EarthMoon.Allocation.MatedPrices (2.5s)\n\u2714 [4004/4064] Built EarthMoon.Allocation.OpenTriplePrices (7.4s)\n\u2714 [4006/4064] Built EarthMoon.Allocation.LowGapSeparation (13s)\n\u2714 [4008/4064] Built EarthMoon.Allocation.TightSectors (1.6s)\n\u2714 [4010/4064] Built EarthMoon.Allocation.Assemble (938ms)\n\u2714 [4012/4064] Built EarthMoon.Allocation.PoorPairs (2.9s)\n\u2714 [4014/4064] Built EarthMoon.Allocation.IsolatedPrices (1.4s)\n\u2714 [4016/4064] Built EarthMoon.Allocation.FiveOwners (1.3s)\n\u2714 [4018/4064] Built EarthMoon.Allocation.LowerPrices (2.4s)\n\u2714 [4020/4064] Built EarthMoon.Allocation.MarkedGeometry (3.0s)\n\u2714 [4022/4064] Built EarthMoon.Allocation.FourPrices (1.8s)\n\u2714 [4024/4064] Built EarthMoon.Allocation.FourOne (2.3s)\n\u2714 [4026/4064] Built EarthMoon.Allocation.SplitPositive (2.6s)\n\u2714 [4028/4064] Built EarthMoon.Allocation.ClosedPrices (1.1s)\n\u2714 [4030/4064] Built EarthMoon.Allocation.SharedRuns (3.3s)\n\u2714 [4032/4064] Built EarthMoon.Allocation.PairPrivate (3.5s)\n\u2714 [4034/4064] Built EarthMoon.Allocation.MarkedCore (879ms)\n\u2714 [4036/4064] Built EarthMoon.Allocation.ConcentratedUniversal (1.2s)\n\u2714 [4038/4064] Built EarthMoon.Allocation.FourPathPrices (1.9s)\n\u2714 [4040/4064] Built EarthMoon.Allocation.ClosedTrianglePrices (1.0s)\n\u2714 [4042/4064] Built EarthMoon.Allocation.SplitZero (1.9s)\n\u2714 [4044/4064] Built EarthMoon.Allocation.ConcentratedZero (2.0s)\n\u2714 [4046/4064] Built EarthMoon.Allocation.PositiveGaps (1.3s)\n\u2714 [4048/4064] Built EarthMoon.Allocation.FourZero (4.9s)\n\u2714 [4050/4064] Built EarthMoon.Allocation.MarkedThree (1.5s)\n\u2714 [4052/4064] Built EarthMoon.Allocation.ClosedMarked (1.5s)\n\u26a0 [4054/4064] Built EarthMoon.Allocation.CoreSurvival (1.1s)\nwarning: EarthMoon/Allocation/CoreSurvival.lean:174:27: Variable name `hConn` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hConn\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nwarning: EarthMoon/Allocation/CoreSurvival.lean:174:49: Variable name `hMinDeg` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hMinDeg\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n\u2714 [4056/4064] Built EarthMoon.Reduction.Peeling (908ms)\n\u2714 [4058/4064] Built EarthMoon.Reduction.Nullstellensatz (839ms)\n\u2714 [4060/4064] Built EarthMoon (729ms)\n\u2714 [4062/4064] Built Solution (735ms)\nBuild completed successfully (4064 jobs).\n",
+          "stderr": ""
+        }
+      },
+      "judgement": "success"
+    },
+    "build_challenge": {
+      "output": {
+        "proc": {
+          "stdout": "\u2714 [3120/3124] Built EarthMoon.Defs (874ms)\n\u26a0 [3122/3124] Built Challenge (848ms)\nwarning: Challenge.lean:24:8: declaration uses `sorry`\nwarning: Challenge.lean:34:8: declaration uses `sorry`\nBuild completed successfully (3124 jobs).\n",
+          "stderr": ""
+        }
+      },
+      "judgement": "success"
+    }
+  },
+  "judgement": "accepted"
+}
